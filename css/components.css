@@ -1183,7 +1183,7 @@
     flex: 1;
     min-width: 0;
 
-    & strong {
+    & > strong {
       display: block;
       font-family: var(--font-sans-strong, var(--font-sans));
       font-size: var(--text-base, 1.03125rem);
@@ -1370,7 +1370,7 @@
     font-size: var(--text-sm, 0.96875rem);
     line-height: 1.48;
 
-    & strong {
+    & > strong {
       display: block;
       font-family: var(--font-sans-caps, var(--font-sans));
       font-size: var(--text-xs, 0.875rem);
@@ -1636,7 +1636,7 @@
     & .ped-step-content {
       min-width: 0;
 
-      & strong {
+      & > strong {
         display: block;
         font-family: var(--font-sans-strong, var(--font-sans));
         font-size: var(--text-base, 1.03125rem);
@@ -1692,6 +1692,14 @@
     background: color-mix(in oklch, var(--text) 6%, transparent);
     border: none;
     font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .cite-wrap {
+    white-space: nowrap;
+
+    & .cite-pill {
+      margin-right: 0.04em;
+    }
   }
 
   .cite-pill {

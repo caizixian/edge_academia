@@ -45,6 +45,10 @@
     if (m) {
       return { num: parseInt(m[1], 10), title: m[2].trim() };
     }
+    var mLetter = raw.match(/^Step\s+[A-Z]\s*[.):—–-]\s+(.+)$/i);
+    if (mLetter) {
+      return { num: fallbackNum, title: mLetter[1].trim() };
+    }
     return { num: fallbackNum, title: raw };
   }
 

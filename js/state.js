@@ -200,26 +200,29 @@
       return "\u0000CODE" + idx + "\u0000";
     });
 
-    // Bold **text**
-    escaped = escaped.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // Bold **text** (supports nested *italic* spans inside bold)
+    escaped = escaped.replace(/\*\*((?:(?!\*\*).)+?)\*\*/g, "<strong>$1</strong>");
     // Italic *text*
     escaped = escaped.replace(/(^|[;\s(>\[—–-])\*([^*\n]+?)\*/g, "$1<em>$2</em>");
 
-    // Reference pills [[ref:slug]] or [[slug]]
-    escaped = escaped.replace(/\[\[(?:ref:)?([a-zA-Z0-9_-]+)\]\]/g, function (_m, slug) {
+    // Reference pills [[ref:slug]] or [[slug]], keeping immediate trailing punctuation attached
+    escaped = escaped.replace(/(\s?)\[\[(?:ref:)?([a-zA-Z0-9_-]+)\]\]([.,;:!?)\]]*)/g, function (_m, leadSpace, slug, punct) {
       var refId = normalizeRefId(slug);
       var ref = refMap[refId];
       var label = ref && ref.shortCite ? ref.shortCite : slug;
       var title = ref ? (ref.title + " (" + ref.year + ")") : ("Open reference " + refId);
-      return (
+      var btn =
         '<button type="button" class="cite-pill" data-ref="' +
         escapeHtml(refId) +
         '" title="' +
         escapeHtml(title) +
         '">' +
         escapeHtml(label) +
-        "</button>"
-      );
+        "</button>";
+      if (punct) {
+        return leadSpace + '<span class="cite-wrap">' + btn + punct + "</span>";
+      }
+      return leadSpace + btn;
     });
 
     // Restore code tokens

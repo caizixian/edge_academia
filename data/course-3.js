@@ -810,10 +810,12 @@ window.PowerTrio.DATA.courses.push({
               heading: "Stacking the Academic Writing Chain",
               type: "example",
               paragraphs: [
-                "Notice how three tiny stacks link seamlessly:",
-                "- **Stack 1 (Environment):** *After I sit down at my writing table, I will drop my phone into my backpack and zip it shut.*",
-                "- **Stack 2 (Starter Floor):** *After I zip my backpack shut, I will open my manuscript to yesterday's `[NEXT:]` note and write 50 words.*",
-                "- **Stack 3 (Shutdown):** *After my timer ends, I will write tomorrow's `[NEXT:]` note before opening email.*"
+                "Notice how three tiny stacks link seamlessly:"
+              ],
+              bullets: [
+                "**Stack 1 (Environment):** *After I sit down at my writing table, I will drop my phone into my backpack and zip it shut.*",
+                "**Stack 2 (Starter Floor):** *After I zip my backpack shut, I will open my manuscript to yesterday's `[NEXT:]` note and write 50 words.*",
+                "**Stack 3 (Shutdown):** *After my timer ends, I will write tomorrow's `[NEXT:]` note before opening email.*"
               ]
             },
             {
@@ -1614,10 +1616,12 @@ window.PowerTrio.DATA.courses.push({
               heading: "Why 1 + 1 + 1 = 4 Across All Three Subsystems",
               type: "science",
               paragraphs: [
-                "Now zoom out and look at the entire **PhD Power Trio Academic Operating System (OS)**. Each subsystem solves one specific failure mode, and together they multiply each other:",
-                "- **Direction (*The 12-Week Paper System*):** Eliminates Q3 (Urgent, Not Important busywork) and Q4 (Not Urgent, Not Important distraction) drift via **Power Audit**, picks ONE 12-week **SMARTER** North Star goal (*Specific, Measurable, Achievable, Relevant, Time-bound*, plus Pleasure/Pain emotional anchors), and automates daily obstacle handling with **MCII** (Mental Contrasting with Implementation Intentions) and **WOOP** (Wish, Outcome, Obstacle, Plan) in **LaunchPad** [[ref:oettingen-2014-woop]].",
-                "- **Execution (*The Focus Reset*):** Repairs your 5 Focus Factors (Biology, Psychology, Environment, Behavior, Social) via **Focus Radar** and protects bounded 90-minute Power Blocks so Parkinson's Law [[ref:parkinson-1955-law]], [[ref:bryan-1967-parkinson]] works *for* you instead of letting tasks sprawl all day.",
-                "- **Automation (*The Writing Habit*):** Eliminates daily decision fatigue using **B = MAP** (*Behavior = Motivation + Ability + Prompt*), **Identity Rewrite Studio**, **Golden Behaviors Matrix** (with 50-word floors), Habit Stacking, **Gains Journal** [[ref:amabile-2011-progress-principle]], and bad-habit protocols—supported by the cross-cutting **Resilience** tools (**MindFlip** and **Imposter Reset Protocol**)."
+                "Now zoom out and look at the entire **PhD Power Trio Academic Operating System (OS)**. Each subsystem solves one specific failure mode, and together they multiply each other:"
+              ],
+              bullets: [
+                "**Direction (*The 12-Week Paper System*):** Eliminates Q3 (Urgent, Not Important busywork) and Q4 (Not Urgent, Not Important distraction) drift via **Power Audit**, picks ONE 12-week **SMARTER** North Star goal (*Specific, Measurable, Achievable, Relevant, Time-bound*, plus Pleasure/Pain emotional anchors), and automates daily obstacle handling with **MCII** (Mental Contrasting with Implementation Intentions) and **WOOP** (Wish, Outcome, Obstacle, Plan) in **LaunchPad** [[ref:oettingen-2014-woop]].",
+                "**Execution (*The Focus Reset*):** Repairs your 5 Focus Factors (Biology, Psychology, Environment, Behavior, Social) via **Focus Radar** and protects bounded 90-minute Power Blocks so Parkinson's Law [[ref:parkinson-1955-law]], [[ref:bryan-1967-parkinson]] works *for* you instead of letting tasks sprawl all day.",
+                "**Automation (*The Writing Habit*):** Eliminates daily decision fatigue using **B = MAP** (*Behavior = Motivation + Ability + Prompt*), **Identity Rewrite Studio**, **Golden Behaviors Matrix** (with 50-word floors), Habit Stacking, **Gains Journal** [[ref:amabile-2011-progress-principle]], and bad-habit protocols—supported by the cross-cutting **Resilience** tools (**MindFlip** and **Imposter Reset Protocol**)."
               ]
             },
             {
