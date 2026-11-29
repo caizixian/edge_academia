@@ -532,6 +532,8 @@
       if (toolId === "launchpad") return Boolean(d.activeSprint || (d.weeklyPlans && d.weeklyPlans.length) || (d.dailyWoops && d.dailyWoops.length) || (d.monthlyReflections && d.monthlyReflections.length));
       if (toolId === "focus-radar") return Boolean((d.assessments && d.assessments.length > 0) || (d.selfAssessments && d.selfAssessments.length > 0));
       if (toolId === "gains-journal") return Boolean(d.entries && Object.keys(d.entries).length > 0);
+      if (toolId === "golden-behaviors") return Boolean(Array.isArray(d.habits) && d.habits.length > 0);
+      if (toolId === "identity-rewrite") return Boolean(Array.isArray(d.statements) && d.statements.length > 0);
       if (toolId === "mindflip") return Boolean((d.personalCards && d.personalCards.length > 0) || (d.cardMeta && Object.keys(d.cardMeta).length > 0));
       if (toolId === "imposter-reset") return Boolean(d.history && d.history.length > 0);
       if (toolId === "www-tracker") {

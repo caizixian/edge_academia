@@ -71,6 +71,34 @@
       ]
     },
     {
+      id: 'golden-behaviors',
+      name: 'Golden Behaviors Matrix',
+      pillar: 'Automation',
+      pillarClass: 'pt-pillar-automation',
+      tagline: 'Plot candidate habits by Impact vs. Ease to isolate the one tiny habit that survives awful days.',
+      refs: [
+        { id: 'ref:fogg-2009-fbm', label: 'Fogg (2009)' },
+        { id: 'ref:fogg-2019-tiny-habits', label: 'Fogg (2019)' },
+        { id: 'ref:boice-1990-professors-as-writers', label: 'Boice (1990)' },
+        { id: 'ref:silvia-2018-write-a-lot', label: 'Silvia (2018)' },
+        { id: 'ref:clear-2018-atomic-habits', label: 'Clear (2018)' }
+      ]
+    },
+    {
+      id: 'identity-rewrite',
+      name: 'Identity Rewrite Studio',
+      pillar: 'Automation',
+      pillarClass: 'pt-pillar-automation',
+      tagline: 'Replace suffering-culture scripts with a grounded academic identity backed by daily micro-evidence.',
+      refs: [
+        { id: 'ref:clear-2018-atomic-habits', label: 'Clear (2018)' },
+        { id: 'ref:bandura-1977-self-efficacy', label: 'Bandura (1977)' },
+        { id: 'ref:bandura-1997-self-efficacy', label: 'Bandura (1997)' },
+        { id: 'ref:amabile-2011-progress-principle', label: 'Amabile & Kramer (2011)' },
+        { id: 'ref:fogg-2019-tiny-habits', label: 'Fogg (2019)' }
+      ]
+    },
+    {
       id: 'mindflip',
       name: 'MindFlip',
       pillar: 'Resilience',
@@ -260,6 +288,8 @@
     if (toolId === 'launchpad') return Boolean(d.activeSprint || (d.weeklyPlans && d.weeklyPlans.length) || (d.dailyWoops && d.dailyWoops.length) || (d.monthlyReflections && d.monthlyReflections.length) || (d.archivedSprints && d.archivedSprints.length));
     if (toolId === 'focus-radar') return (d.assessments && d.assessments.length > 0) || (d.selfAssessments && d.selfAssessments.length > 0);
     if (toolId === 'gains-journal') return Boolean(d.entries && Object.keys(d.entries).length > 0);
+    if (toolId === 'golden-behaviors') return Boolean(Array.isArray(d.habits) && d.habits.length > 0);
+    if (toolId === 'identity-rewrite') return Boolean(Array.isArray(d.statements) && d.statements.length > 0);
     if (toolId === 'mindflip') return Boolean((d.personalCards && d.personalCards.length > 0) || (d.cardMeta && Object.keys(d.cardMeta).length > 0));
     if (toolId === 'imposter-reset') return Boolean(d.history && d.history.length > 0);
     if (toolId === 'www-tracker') return Boolean((d.www && (d.www.resultGoal || Object.values(d.www.days || {}).some((r) => r && (r.walk || r.work || r.win)))) || (d.planner && (d.planner.northStar || d.planner.sessionsCompleted > 0 || (d.planner.tinyWins || []).some((t) => t.text && t.text.trim()))) || (d.archive && d.archive.length > 0));
@@ -349,6 +379,8 @@
       case 'launchpad': renderLaunchPad(bodyEl); break;
       case 'focus-radar': renderFocusRadar(bodyEl); break;
       case 'gains-journal': renderGainsJournal(bodyEl); break;
+      case 'golden-behaviors': renderGoldenBehaviors(bodyEl); break;
+      case 'identity-rewrite': renderIdentityRewrite(bodyEl); break;
       case 'mindflip': renderMindFlip(bodyEl); break;
       case 'imposter-reset': renderImposterReset(bodyEl); break;
       case 'www-tracker': renderWWWTracker(bodyEl); break;
@@ -4633,6 +4665,1030 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-www-del-arch');
           state.archive = state.archive.filter((a) => a.id !== id);
+          save();
+          paint();
+        });
+      });
+    }
+
+    paint();
+  }
+
+  /* ========================================================================
+     TOOL 8: GOLDEN BEHAVIORS MATRIX (Automation)
+     ======================================================================== */
+  const GB_SAMPLE_HABITS = [
+    {
+      name: 'Morning manuscript writing before email',
+      impact: 9,
+      ease: 8,
+      tinyStarter: 'Open my active draft and write 50 rough words (or 1 sentence)',
+      anchor: 'After I pour my first cup of coffee at my desk'
+    },
+    {
+      name: 'Phone-free midday recovery walk',
+      impact: 8,
+      ease: 9,
+      tinyStarter: 'Step outside for a 10-minute walk without my phone',
+      anchor: 'After I finish eating lunch'
+    },
+    {
+      name: '5 AM four-hour thesis writing marathon',
+      impact: 9,
+      ease: 3,
+      tinyStarter: 'Shrink to a single 25-minute Power Block after breakfast',
+      anchor: 'After I close Slack at 9:00 AM'
+    },
+    {
+      name: 'Re-color-coding Zotero tags and PDF folders',
+      impact: 3,
+      ease: 8,
+      tinyStarter: 'Cap reference housekeeping to 5 minutes on Friday afternoons',
+      anchor: 'After I log my Friday wins'
+    },
+    {
+      name: 'Manually reformatting citations mid-draft',
+      impact: 2,
+      ease: 2,
+      tinyStarter: 'Defer all formatting to submission week using a reference manager',
+      anchor: 'Only after co-authors approve the draft text'
+    }
+  ];
+
+  function gbDefaultState() {
+    return {
+      habits: [],
+      activeHabitId: null
+    };
+  }
+
+  function gbClassify(impact, ease) {
+    const imp = Number(impact) || 1;
+    const eas = Number(ease) || 1;
+    if (imp >= 6 && eas >= 6) {
+      return {
+        key: 'golden',
+        rank: 0,
+        label: 'Golden Behaviors',
+        shortLabel: 'Golden Behavior',
+        note: 'High Impact, High Ease — Start here',
+        badge: 'pt-badge-success',
+        fill: 'var(--success)'
+      };
+    }
+    if (imp >= 6 && eas < 6) {
+      return {
+        key: 'heroic',
+        rank: 1,
+        label: 'Heroic Traps',
+        shortLabel: 'Heroic Trap',
+        note: 'High Impact, Hard to Sustain — Shrink to a 50-word floor',
+        badge: 'pt-badge-warning',
+        fill: 'var(--warning)'
+      };
+    }
+    if (imp < 6 && eas >= 6) {
+      return {
+        key: 'busywork',
+        rank: 2,
+        label: 'Safe Busywork',
+        shortLabel: 'Safe Busywork',
+        note: 'Easy, Low Impact',
+        badge: 'pt-badge-accent',
+        fill: 'var(--accent)'
+      };
+    }
+    return {
+      key: 'drop',
+      rank: 3,
+      label: 'Drop It',
+      shortLabel: 'Drop It',
+      note: 'Hard & Low Impact',
+      badge: 'pt-badge-danger',
+      fill: 'var(--danger)'
+    };
+  }
+
+  function buildGoldenScatterSvg(habits, activeHabitId) {
+    const W = 760;
+    const H = 500;
+    const padL = 78;
+    const padR = 28;
+    const padT = 32;
+    const padB = 64;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const toX = (ease) => padL + (((Math.max(1, Math.min(10, Number(ease) || 1)) - 0.5) / 10) * plotW);
+    const toY = (impact) => padT + plotH - (((Math.max(1, Math.min(10, Number(impact) || 1)) - 0.5) / 10) * plotH);
+
+    // Threshold 5.5 cleanly separates < 6 (1..5) and >= 6 (6..10)
+    const midX = toX(5.5);
+    const midY = toY(5.5);
+    const rightW = (padL + plotW) - midX;
+    const leftW = midX - padL;
+    const topH = midY - padT;
+    const botH = (padT + plotH) - midY;
+
+    const ticks = [1, 3, 5, 6, 8, 10];
+    const gridLines = ticks.map((t) => {
+      const gx = toX(t).toFixed(1);
+      const gy = toY(t).toFixed(1);
+      return `
+        <line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" opacity="0.45" />
+        <line x1="${padL}" y1="${gy}" x2="${padL + plotW}" y2="${gy}" stroke="var(--border)" stroke-width="1" opacity="0.45" />
+        <text x="${gx}" y="${padT + plotH + 22}" text-anchor="middle" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)" style="font-variant-numeric:tabular-nums lining-nums;">${t}</text>
+        <text x="${padL - 12}" y="${(Number(gy) + 5).toFixed(1)}" text-anchor="end" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)" style="font-variant-numeric:tabular-nums lining-nums;">${t}</text>`;
+    }).join('');
+
+    // Pass 1: Compute plotted dot coordinates with safe separation for colliding (ease, impact)
+    const seen = {};
+    const dots = (habits || []).map((h, idx) => {
+      const coordKey = `${h.ease}-${h.impact}`;
+      const dupIdx = seen[coordKey] || 0;
+      seen[coordKey] = dupIdx + 1;
+      const ringOffsets = [
+        [0, 0],
+        [-28, 18],
+        [28, -18],
+        [-28, -18],
+        [28, 18],
+        [0, 32],
+        [0, -32]
+      ];
+      const [ox, oy] = ringOffsets[dupIdx % ringOffsets.length];
+      const cx = Math.max(padL + 20, Math.min(padL + plotW - 20, toX(h.ease) + ox));
+      const cy = Math.max(padT + 20, Math.min(padT + plotH - 20, toY(h.impact) + oy));
+      const q = gbClassify(h.impact, h.ease);
+      const isAct = h.id === activeHabitId;
+      const labelText = h.name.length > 22 ? h.name.slice(0, 21) + '…' : h.name;
+      return { h, idx, cx, cy, q, isAct, labelText };
+    });
+
+    // Reserve bounding boxes for quadrant corner titles and all plotted dots
+    const obstacles = [
+      // Top-right corner title ("Golden Behaviors")
+      { x1: padL + plotW - 265, y1: padT, x2: padL + plotW, y2: padT + 48 },
+      // Top-left corner title ("Heroic Traps")
+      { x1: padL, y1: padT, x2: padL + 295, y2: padT + 48 },
+      // Bottom-right corner title ("Safe Busywork")
+      { x1: padL + plotW - 155, y1: padT + plotH - 44, x2: padL + plotW, y2: padT + plotH },
+      // Bottom-left corner title ("Drop It")
+      { x1: padL, y1: padT + plotH - 44, x2: padL + 155, y2: padT + plotH }
+    ];
+    dots.forEach((d) => {
+      const pad = d.isAct ? 21 : 17;
+      obstacles.push({ x1: d.cx - pad, y1: d.cy - pad, x2: d.cx + pad, y2: d.cy + pad });
+    });
+
+    function boxesOverlap(a, b) {
+      return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+    }
+
+    function labelBoxFor(x, baselineY, anchor, width) {
+      const halfW = width / 2;
+      const x1 = anchor === 'start' ? x - 4 : anchor === 'end' ? x - width - 4 : x - halfW - 4;
+      const x2 = anchor === 'start' ? x + width + 4 : anchor === 'end' ? x + 4 : x + halfW + 4;
+      // 14px text sits roughly [baselineY - 14, baselineY + 4]; add vertical clearance (>= 22px total)
+      return { x1, y1: baselineY - 16, x2, y2: baselineY + 6 };
+    }
+
+    // Pass 2: Place each label collision-free against quadrant headers, all dots, and prior labels
+    const placedLabels = [];
+    const leadersHtml = [];
+    const pointsHtml = dots.map((d) => {
+      const estW = Math.max(58, d.labelText.length * 8.4 + 10);
+      const preferLeft = d.cx > (padL + plotW - estW - 28);
+      const primaryDirs = preferLeft ? ['end', 'start'] : ['start', 'end'];
+
+      const candidates = [];
+      // Direct left / right
+      primaryDirs.forEach((anc) => {
+        candidates.push({ x: anc === 'start' ? d.cx + 18 : d.cx - 18, y: d.cy + 5, anchor: anc });
+      });
+      // Vertical shifts (below / above) on preferred side, then alternate side
+      const yShifts = [26, -18, 48, -40, 70, -62, 92, -84];
+      yShifts.forEach((dy) => {
+        primaryDirs.forEach((anc) => {
+          candidates.push({ x: anc === 'start' ? d.cx + 16 : d.cx - 16, y: d.cy + dy, anchor: anc });
+        });
+        candidates.push({ x: d.cx, y: d.cy + dy, anchor: 'middle' });
+      });
+
+      let chosen = null;
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        const box = labelBoxFor(c.x, c.y, c.anchor, estW);
+        if (box.x1 < padL + 4 || box.x2 > padL + plotW - 4 || box.y1 < padT + 4 || box.y2 > padT + plotH - 4) {
+          continue;
+        }
+        const hitsObs = obstacles.some((o) => boxesOverlap(box, o));
+        if (hitsObs) continue;
+        const hitsLbl = placedLabels.some((p) => boxesOverlap(box, p));
+        if (hitsLbl) continue;
+        chosen = { ...c, box };
+        break;
+      }
+
+      // Fallback if plot is extremely crowded: pick inside-bounds slot with fewest overlaps
+      if (!chosen) {
+        let best = null;
+        let bestScore = Infinity;
+        candidates.forEach((c) => {
+          const clampedX = Math.max(padL + 8, Math.min(padL + plotW - 8, c.x));
+          const clampedY = Math.max(padT + 20, Math.min(padT + plotH - 8, c.y));
+          const box = labelBoxFor(clampedX, clampedY, c.anchor, estW);
+          if (box.x1 < padL + 2 || box.x2 > padL + plotW - 2) return;
+          const overlaps = obstacles.filter((o) => boxesOverlap(box, o)).length + placedLabels.filter((p) => boxesOverlap(box, p)).length * 2;
+          if (overlaps < bestScore) {
+            bestScore = overlaps;
+            best = { x: clampedX, y: clampedY, anchor: c.anchor, box };
+          }
+        });
+        chosen = best || {
+          x: preferLeft ? d.cx - 18 : d.cx + 18,
+          y: d.cy + 5,
+          anchor: preferLeft ? 'end' : 'start',
+          box: labelBoxFor(preferLeft ? d.cx - 18 : d.cx + 18, d.cy + 5, preferLeft ? 'end' : 'start', estW)
+        };
+      }
+
+      placedLabels.push(chosen.box);
+
+      // Subtle leader hairline when label had to move vertically away from its dot
+      const distY = Math.abs((chosen.y - 5) - d.cy);
+      if (distY >= 16) {
+        const lxEnd = chosen.anchor === 'start' ? chosen.x - 3 : chosen.anchor === 'end' ? chosen.x + 3 : chosen.x;
+        leadersHtml.push(`<line x1="${d.cx.toFixed(1)}" y1="${d.cy.toFixed(1)}" x2="${lxEnd.toFixed(1)}" y2="${(chosen.y - 4).toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2" opacity="0.75" />`);
+      }
+
+      return `
+        <g>
+          <title>${esc(d.h.name)} — Impact ${d.h.impact}/10, Ease ${d.h.ease}/10 (${d.q.shortLabel}${d.isAct ? ', Active Golden Behavior' : ''})</title>
+          ${d.isAct ? `<circle cx="${d.cx.toFixed(1)}" cy="${d.cy.toFixed(1)}" r="17" fill="color-mix(in oklch, var(--success) 18%, transparent)" stroke="var(--success)" stroke-width="2" stroke-dasharray="3 2" />` : ''}
+          <circle cx="${d.cx.toFixed(1)}" cy="${d.cy.toFixed(1)}" r="${d.isAct ? '11' : '9.5'}" fill="${d.q.fill}" stroke="var(--surface)" stroke-width="2" />
+          ${d.isAct
+            ? `<text x="${d.cx.toFixed(1)}" y="${(d.cy + 5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700" font-family="var(--font-sans)">★</text>`
+            : `<text x="${d.cx.toFixed(1)}" y="${(d.cy + 5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700" font-family="var(--font-sans)">${d.idx + 1}</text>`}
+          <text x="${chosen.x.toFixed(1)}" y="${chosen.y.toFixed(1)}" text-anchor="${chosen.anchor}" fill="var(--text-strong)" font-size="14" font-weight="${d.isAct ? '700' : '500'}" font-family="var(--font-sans)">${esc(d.labelText)}</text>
+        </g>`;
+    }).join('');
+
+    const emptyPrompt = (!habits || habits.length === 0)
+      ? `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2 + 5).toFixed(1)}" text-anchor="middle" fill="var(--text-muted)" font-size="16" font-family="var(--font-serif)">Add candidate habits or load sample PhD habits to plot your Focus Map</text>`
+      : '';
+
+    return `
+      <svg class="pt-gb-scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="2x2 Golden Behaviors Focus Map plotting Impact versus Ease">
+        <!-- Quadrant Tonal Surfaces -->
+        <rect x="${midX.toFixed(1)}" y="${padT}" width="${rightW.toFixed(1)}" height="${topH.toFixed(1)}" fill="color-mix(in oklch, var(--success) 7.5%, var(--surface))" />
+        <rect x="${padL}" y="${padT}" width="${leftW.toFixed(1)}" height="${topH.toFixed(1)}" fill="color-mix(in oklch, var(--warning) 6%, var(--surface))" />
+        <rect x="${midX.toFixed(1)}" y="${midY.toFixed(1)}" width="${rightW.toFixed(1)}" height="${botH.toFixed(1)}" fill="color-mix(in oklch, var(--bg-subtle) 65%, var(--surface))" />
+        <rect x="${padL}" y="${midY.toFixed(1)}" width="${leftW.toFixed(1)}" height="${botH.toFixed(1)}" fill="color-mix(in oklch, var(--danger) 4.5%, var(--surface))" />
+
+        ${gridLines}
+
+        <!-- Outer Frame & Quadrant Dividers -->
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" rx="4" />
+        <line x1="${midX.toFixed(1)}" y1="${padT}" x2="${midX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="5 4" />
+        <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${padL + plotW}" y2="${midY.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="5 4" />
+
+        <!-- Quadrant Corner Titles -->
+        <text x="${(padL + plotW - 12).toFixed(1)}" y="${padT + 22}" text-anchor="end" fill="var(--success)" font-size="15" font-weight="700" font-family="var(--font-sans-strong, var(--font-sans))">Golden Behaviors</text>
+        <text x="${(padL + plotW - 12).toFixed(1)}" y="${padT + 41}" text-anchor="end" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)">High Impact, High Ease — Start here</text>
+
+        <text x="${padL + 12}" y="${padT + 22}" text-anchor="start" fill="var(--warning)" font-size="15" font-weight="700" font-family="var(--font-sans-strong, var(--font-sans))">Heroic Traps</text>
+        <text x="${padL + 12}" y="${padT + 41}" text-anchor="start" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)">High Impact, Hard — Shrink to 50-word floor</text>
+
+        <text x="${(padL + plotW - 12).toFixed(1)}" y="${(padT + plotH - 28).toFixed(1)}" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="700" font-family="var(--font-sans-strong, var(--font-sans))">Safe Busywork</text>
+        <text x="${(padL + plotW - 12).toFixed(1)}" y="${(padT + plotH - 10).toFixed(1)}" text-anchor="end" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)">Easy, Low Impact</text>
+
+        <text x="${padL + 12}" y="${(padT + plotH - 28).toFixed(1)}" text-anchor="start" fill="var(--danger)" font-size="15" font-weight="700" font-family="var(--font-sans-strong, var(--font-sans))">Drop It</text>
+        <text x="${padL + 12}" y="${(padT + plotH - 10).toFixed(1)}" text-anchor="start" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)">Hard &amp; Low Impact</text>
+
+        <!-- Axis Labels -->
+        <text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle" fill="var(--text-strong)" font-size="15" font-weight="600" font-family="var(--font-sans-strong, var(--font-sans))">Ease / Sustainability on Awful Days (1–10) →</text>
+        <text x="22" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--text-strong)" font-size="15" font-weight="600" font-family="var(--font-sans-strong, var(--font-sans))" transform="rotate(-90 22 ${(padT + plotH / 2).toFixed(1)})">Impact on Research &amp; Papers (1–10) →</text>
+
+        ${emptyPrompt}
+        ${leadersHtml.join('')}
+        ${pointsHtml}
+      </svg>`;
+  }
+
+  function renderGoldenBehaviors(bodyEl) {
+    let state = getToolData('golden-behaviors', gbDefaultState());
+    if (!state || !Array.isArray(state.habits)) state = gbDefaultState();
+
+    let editingId = null;
+    let draft = { name: '', impact: 8, ease: 7, tinyStarter: '', anchor: '' };
+    let formErr = '';
+
+    function save() {
+      setToolData('golden-behaviors', state);
+    }
+
+    function resetDraft() {
+      editingId = null;
+      draft = { name: '', impact: 8, ease: 7, tinyStarter: '', anchor: '' };
+      formErr = '';
+    }
+
+    function exportMarkdown() {
+      const active = state.habits.find((h) => h.id === state.activeHabitId) || null;
+      const lines = [
+        `# Golden Behaviors Matrix (${todayISO()})`,
+        ''
+      ];
+      if (active) {
+        lines.push(
+          '## Active Golden Behavior Recipe',
+          `- **Habit:** ${active.name} (Impact ${active.impact}/10 · Ease ${active.ease}/10)`,
+          `- **Anchor:** ${active.anchor || 'After an existing daily routine'}`,
+          `- **Tiny Starter Floor:** ${active.tinyStarter || active.name}`,
+          '- **Immediate Celebration:** Pause for 3 seconds to notice the win and reinforce the loop.',
+          ''
+        );
+      }
+      lines.push('## Candidate Habits');
+      if (!state.habits.length) {
+        lines.push('- (No candidate habits logged yet)');
+      } else {
+        state.habits.forEach((h) => {
+          const q = gbClassify(h.impact, h.ease);
+          const star = h.id === state.activeHabitId ? ' ★ Active' : '';
+          lines.push(
+            `- **${h.name}** [${q.shortLabel}${star}] — Impact: ${h.impact}/10, Ease: ${h.ease}/10`,
+            `  - Tiny Starter: ${h.tinyStarter || '—'}`,
+            `  - Anchor: ${h.anchor || '—'}`
+          );
+        });
+      }
+      lines.push('');
+      downloadFile(`golden-behaviors-${todayISO()}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+    }
+
+    function paint() {
+      const activeHabit = state.habits.find((h) => h.id === state.activeHabitId) || null;
+      const sorted = state.habits.slice().sort((a, b) => {
+        if (a.id === state.activeHabitId) return -1;
+        if (b.id === state.activeHabitId) return 1;
+        const qa = gbClassify(a.impact, a.ease);
+        const qb = gbClassify(b.impact, b.ease);
+        if (qa.rank !== qb.rank) return qa.rank - qb.rank;
+        return (b.impact + b.ease) - (a.impact + a.ease);
+      });
+
+      const goldenCount = state.habits.filter((h) => gbClassify(h.impact, h.ease).key === 'golden').length;
+      const liveQuad = gbClassify(draft.impact, draft.ease);
+
+      const recipeHtml = activeHabit ? `
+        <div class="pt-gb-recipe-card" id="gb-active-recipe">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div class="pt-kicker" style="color:var(--success);">★ Active Golden Behavior Recipe</div>
+              <h3 class="pt-card-title" style="margin:4px 0 0;">${esc(activeHabit.name)}</h3>
+            </div>
+            <span class="pt-badge pt-badge-success">Impact ${activeHabit.impact}/10 · Ease ${activeHabit.ease}/10</span>
+          </div>
+          <div class="pt-gb-recipe-steps">
+            <div class="pt-gb-recipe-step">
+              <span class="pt-kicker">1. Anchor (Prompt)</span>
+              <div class="pt-gb-recipe-text">${esc(activeHabit.anchor || 'After I start my morning desk routine')}</div>
+            </div>
+            <div class="pt-gb-recipe-step">
+              <span class="pt-kicker">2. Tiny Starter Floor</span>
+              <div class="pt-gb-recipe-text">${esc(activeHabit.tinyStarter || activeHabit.name)}</div>
+            </div>
+            <div class="pt-gb-recipe-step">
+              <span class="pt-kicker">3. Immediate Celebration</span>
+              <div class="pt-gb-recipe-text">Exhale, smile, or check it off immediately—emotions wire habits faster than repetition alone (Fogg, 2019).</div>
+            </div>
+          </div>
+        </div>` : `
+        <div class="pt-alert pt-alert-accent">
+          <strong>No Active Golden Behavior Locked Yet.</strong> Plot your candidate habits below and lock one high-impact, high-ease behavior to generate your Anchor → Tiny Starter → Celebration recipe card.
+        </div>`;
+
+      bodyEl.innerHTML = `
+        <section class="pt-card pt-zone-input pt-stack">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 class="pt-card-title" style="margin:0;">${editingId ? 'Edit Candidate Habit' : 'Add a Candidate Academic Habit'}</h2>
+              <p class="pt-small" style="margin:4px 0 0;">Score honestly for your worst Wednesday—not your most motivated Sunday.</p>
+            </div>
+            <div class="pt-btn-row">
+              <button type="button" class="pt-btn pt-btn-sm" id="gb-load-sample">Load Sample Academic Habits</button>
+              <button type="button" class="pt-btn pt-btn-sm" id="gb-read-lesson">Read Lesson 3.7 &rarr;</button>
+            </div>
+          </div>
+
+          <div class="pt-field">
+            <div class="pt-field-head">
+              <label class="pt-label" for="gb-name">Habit Name</label>
+              <span id="gb-draft-quad" class="pt-badge ${liveQuad.badge}">${esc(liveQuad.shortLabel)}</span>
+            </div>
+            <input id="gb-name" type="text" class="pt-input" value="${esc(draft.name)}" placeholder="e.g., Morning manuscript writing before checking email" />
+          </div>
+
+          <div class="pt-grid-2">
+            <div class="pt-fr-slider-row" style="padding:12px 14px;background:var(--bg-subtle);border-radius:var(--radius-md,10px);border:1px solid var(--border);">
+              <div class="pt-fr-slider-top">
+                <label class="pt-label" for="gb-impact">Impact (1–10)</label>
+                <span class="pt-fr-val-pill" id="gb-impact-val">${draft.impact} / 10</span>
+              </div>
+              <div class="pt-small">How strongly does this move your papers/research forward?</div>
+              <input id="gb-impact" type="range" min="1" max="10" step="1" class="pt-slider" value="${draft.impact}" />
+              <div class="pt-fr-anchors">
+                <span>1: Barely moves needle</span>
+                <span>10: Career-defining</span>
+              </div>
+            </div>
+
+            <div class="pt-fr-slider-row" style="padding:12px 14px;background:var(--bg-subtle);border-radius:var(--radius-md,10px);border:1px solid var(--border);">
+              <div class="pt-fr-slider-top">
+                <label class="pt-label" for="gb-ease">Ease / Sustainability (1–10)</label>
+                <span class="pt-fr-val-pill" id="gb-ease-val">${draft.ease} / 10</span>
+              </div>
+              <div class="pt-small">Can you still do this on a low-energy, chaotic day?</div>
+              <input id="gb-ease" type="range" min="1" max="10" step="1" class="pt-slider" value="${draft.ease}" />
+              <div class="pt-fr-anchors">
+                <span>1: Fails when tired</span>
+                <span>10: Effortless floor</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-grid-2">
+            <div class="pt-field">
+              <label class="pt-label" for="gb-starter">Tiny Starter Floor</label>
+              <input id="gb-starter" type="text" class="pt-input" value="${esc(draft.tinyStarter)}" placeholder="e.g., Write 50 words or 1 rough sentence" />
+            </div>
+            <div class="pt-field">
+              <label class="pt-label" for="gb-anchor">Habit Stack Anchor</label>
+              <input id="gb-anchor" type="text" class="pt-input" value="${esc(draft.anchor)}" placeholder="e.g., After I pour coffee, I will write 50 words" />
+            </div>
+          </div>
+
+          <div id="gb-form-err" class="pt-alert pt-alert-danger" style="display:${formErr ? 'block' : 'none'};">${esc(formErr)}</div>
+
+          <div class="pt-btn-row">
+            <button type="button" class="pt-btn pt-btn-primary" id="gb-save-btn">${editingId ? 'Update Candidate Habit' : '+ Add to Focus Map'}</button>
+            ${editingId ? '<button type="button" class="pt-btn pt-btn-ghost" id="gb-cancel-edit">Cancel Edit</button>' : ''}
+          </div>
+        </section>
+
+        <section class="pt-card pt-zone-results pt-stack" id="gb-map-section">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 class="pt-card-title" style="margin:0;">2×2 Focus Map · Impact vs. Ease</h2>
+              <p class="pt-small" style="margin:4px 0 0;"><span class="pt-num">${state.habits.length}</span> candidate ${state.habits.length === 1 ? 'habit' : 'habits'} plotted · <span class="pt-num">${goldenCount}</span> in Golden Behaviors (Impact ≥ 6, Ease ≥ 6)</p>
+            </div>
+            <button type="button" class="pt-btn pt-btn-sm" id="gb-export-md" ${state.habits.length === 0 ? 'disabled' : ''}>Export Matrix (.md)</button>
+          </div>
+
+          <div class="pt-gb-scatter-wrap">
+            ${buildGoldenScatterSvg(state.habits, state.activeHabitId)}
+          </div>
+
+          ${recipeHtml}
+        </section>
+
+        <section class="pt-card pt-stack">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <h2 class="pt-card-title" style="margin:0;">Candidate Habits (<span class="pt-num">${state.habits.length}</span>)</h2>
+            ${state.habits.length ? '<button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" id="gb-clear-all">Clear All</button>' : ''}
+          </div>
+          ${sorted.length ? `
+            <div class="pt-stack" style="gap:12px;">
+              ${sorted.map((h) => {
+                const q = gbClassify(h.impact, h.ease);
+                const isAct = h.id === state.activeHabitId;
+                return `
+                  <article class="pt-gb-habit-card ${isAct ? 'is-active-golden' : ''}">
+                    <div class="pt-gb-habit-head">
+                      <div>
+                        <div class="pt-gb-habit-title">${isAct ? '★ ' : ''}${esc(h.name)}</div>
+                        <div class="pt-gb-metrics" style="margin-top:4px;">
+                          <span class="pt-badge ${q.badge}">${esc(q.shortLabel)}</span>
+                          <span>Impact: <strong class="pt-num">${h.impact}/10</strong></span>
+                          <span>·</span>
+                          <span>Ease: <strong class="pt-num">${h.ease}/10</strong></span>
+                          <span class="pt-small">(${esc(q.note)})</span>
+                        </div>
+                      </div>
+                      <div class="pt-btn-row" style="gap:6px;">
+                        <button type="button" class="pt-btn pt-btn-sm ${isAct ? 'pt-btn-success' : 'pt-btn-primary'}" data-gb-lock="${esc(h.id)}">
+                          ${isAct ? '★ Active Golden Behavior' : 'Lock as Active Golden Behavior'}
+                        </button>
+                        <button type="button" class="pt-btn pt-btn-sm" data-gb-edit="${esc(h.id)}">Edit</button>
+                        <button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" data-gb-del="${esc(h.id)}">Delete</button>
+                      </div>
+                    </div>
+                    <div class="pt-grid-2">
+                      <div class="pt-card-subtle">
+                        <div class="pt-kicker">Tiny Starter Floor</div>
+                        <div class="pt-serif-prose" style="margin-top:3px;">${esc(h.tinyStarter || '—')}</div>
+                      </div>
+                      <div class="pt-card-subtle">
+                        <div class="pt-kicker">Habit Stack Anchor</div>
+                        <div class="pt-serif-prose" style="margin-top:3px;">${esc(h.anchor || '—')}</div>
+                      </div>
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>` : '<p class="pt-muted" style="margin:0;">No candidate habits plotted yet. Add your first habit above or click <strong>Load Sample Academic Habits</strong> to explore all four quadrants.</p>'}
+        </section>
+      `;
+
+      // Bind live inputs
+      const nameEl = bodyEl.querySelector('#gb-name');
+      const impEl = bodyEl.querySelector('#gb-impact');
+      const easeEl = bodyEl.querySelector('#gb-ease');
+      const startEl = bodyEl.querySelector('#gb-starter');
+      const anchEl = bodyEl.querySelector('#gb-anchor');
+      const impVal = bodyEl.querySelector('#gb-impact-val');
+      const easeVal = bodyEl.querySelector('#gb-ease-val');
+      const quadBadge = bodyEl.querySelector('#gb-draft-quad');
+      const errEl = bodyEl.querySelector('#gb-form-err');
+
+      function refreshLiveQuad() {
+        const q = gbClassify(draft.impact, draft.ease);
+        if (quadBadge) {
+          quadBadge.textContent = q.shortLabel;
+          quadBadge.className = `pt-badge ${q.badge}`;
+        }
+      }
+
+      nameEl.addEventListener('input', () => {
+        draft.name = nameEl.value;
+        if (draft.name.trim() && errEl) errEl.style.display = 'none';
+      });
+      impEl.addEventListener('input', () => {
+        draft.impact = Number(impEl.value);
+        if (impVal) impVal.textContent = `${draft.impact} / 10`;
+        refreshLiveQuad();
+      });
+      easeEl.addEventListener('input', () => {
+        draft.ease = Number(easeEl.value);
+        if (easeVal) easeVal.textContent = `${draft.ease} / 10`;
+        refreshLiveQuad();
+      });
+      startEl.addEventListener('input', () => { draft.tinyStarter = startEl.value; });
+      anchEl.addEventListener('input', () => { draft.anchor = anchEl.value; });
+
+      bodyEl.querySelector('#gb-save-btn').addEventListener('click', () => {
+        const cleanName = (draft.name || '').trim();
+        if (!cleanName) {
+          formErr = 'Enter a habit name before adding it to the Focus Map.';
+          if (errEl) { errEl.textContent = formErr; errEl.style.display = 'block'; }
+          nameEl.focus();
+          return;
+        }
+        const entry = {
+          id: editingId || uid('gb'),
+          name: cleanName,
+          impact: Number(draft.impact) || 5,
+          ease: Number(draft.ease) || 5,
+          tinyStarter: (draft.tinyStarter || '').trim(),
+          anchor: (draft.anchor || '').trim()
+        };
+        if (editingId) {
+          const idx = state.habits.findIndex((h) => h.id === editingId);
+          if (idx >= 0) state.habits[idx] = entry;
+        } else {
+          state.habits.unshift(entry);
+          if (!state.activeHabitId && gbClassify(entry.impact, entry.ease).key === 'golden') {
+            state.activeHabitId = entry.id;
+          }
+        }
+        resetDraft();
+        save();
+        paint();
+      });
+
+      const cancelBtn = bodyEl.querySelector('#gb-cancel-edit');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => { resetDraft(); paint(); });
+      }
+
+      bodyEl.querySelector('#gb-load-sample').addEventListener('click', () => {
+        const existingNames = new Set(state.habits.map((h) => h.name.toLowerCase()));
+        let firstGoldenId = null;
+        GB_SAMPLE_HABITS.forEach((s) => {
+          if (!existingNames.has(s.name.toLowerCase())) {
+            const added = { id: uid('gb'), ...s };
+            state.habits.push(added);
+            if (!firstGoldenId && gbClassify(added.impact, added.ease).key === 'golden') {
+              firstGoldenId = added.id;
+            }
+          }
+        });
+        if (!state.activeHabitId && firstGoldenId) state.activeHabitId = firstGoldenId;
+        save();
+        paint();
+      });
+
+      bodyEl.querySelector('#gb-read-lesson').addEventListener('click', () => {
+        navigate('#lesson/c3-m3-l3');
+      });
+
+      bodyEl.querySelector('#gb-export-md').addEventListener('click', exportMarkdown);
+
+      const clearAll = bodyEl.querySelector('#gb-clear-all');
+      if (clearAll) {
+        clearAll.addEventListener('click', () => {
+          state.habits = [];
+          state.activeHabitId = null;
+          resetDraft();
+          save();
+          paint();
+        });
+      }
+
+      bodyEl.querySelectorAll('[data-gb-lock]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-gb-lock');
+          state.activeHabitId = state.activeHabitId === id ? null : id;
+          save();
+          paint();
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-gb-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = state.habits.find((h) => h.id === btn.getAttribute('data-gb-edit'));
+          if (!found) return;
+          editingId = found.id;
+          draft = {
+            name: found.name,
+            impact: found.impact,
+            ease: found.ease,
+            tinyStarter: found.tinyStarter || '',
+            anchor: found.anchor || ''
+          };
+          formErr = '';
+          paint();
+          bodyEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-gb-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-gb-del');
+          state.habits = state.habits.filter((h) => h.id !== id);
+          if (state.activeHabitId === id) state.activeHabitId = null;
+          if (editingId === id) resetDraft();
+          save();
+          paint();
+        });
+      });
+    }
+
+    paint();
+  }
+
+  /* ========================================================================
+     TOOL 9: IDENTITY REWRITE STUDIO (Automation)
+     ======================================================================== */
+  const IR_FOCUS_AREAS = ['Writing', 'Deep Focus', 'Boundaries', 'Self-Trust', 'Custom'];
+
+  const IR_EXAMPLE_REWRITES = [
+    {
+      focusArea: 'Writing',
+      oldScript: 'Real academics suffer through 10-hour writing marathons until a manuscript draft is flawless.',
+      newIdentity: 'I am a researcher who writes calmly in brief daily sessions and improves drafts through steady iteration.',
+      microProof: 'Open my manuscript before email and write 50 rough words.'
+    },
+    {
+      focusArea: 'Boundaries',
+      oldScript: 'If I log off at 5:30 PM or wait two hours to answer Slack, people will think I am not dedicated.',
+      newIdentity: 'I am a researcher who protects recovery and clear focus hours so my deep work actually advances my field.',
+      microProof: 'Silence messaging apps during my morning Power Block and stop on time today.'
+    },
+    {
+      focusArea: 'Self-Trust',
+      oldScript: 'I only deserve my spot in this program when my latest experiment works or Reviewer 2 praises me.',
+      newIdentity: 'I am a researcher who treats setbacks as empirical data and tracks concrete mastery step by step.',
+      microProof: 'Write down one objective skill demonstrated or problem solved today.'
+    }
+  ];
+
+  function irDefaultState() {
+    return {
+      statements: []
+    };
+  }
+
+  function renderIdentityRewrite(bodyEl) {
+    let state = getToolData('identity-rewrite', irDefaultState());
+    if (!state || !Array.isArray(state.statements)) state = irDefaultState();
+
+    let editingId = null;
+    let draft = { oldScript: '', newIdentity: '', microProof: '', focusArea: 'Writing' };
+    let formErr = '';
+    const noteDrafts = {};
+
+    function save() {
+      setToolData('identity-rewrite', state);
+    }
+
+    function resetDraft() {
+      editingId = null;
+      draft = { oldScript: '', newIdentity: '', microProof: '', focusArea: 'Writing' };
+      formErr = '';
+    }
+
+    function totalVotes() {
+      return state.statements.reduce((sum, st) => sum + ((st.votes && st.votes.length) || 0), 0);
+    }
+
+    function exportMarkdown() {
+      const lines = [
+        `# Identity Rewrite Studio (${todayISO()})`,
+        '',
+        `- **Active Identities:** ${state.statements.length}`,
+        `- **Total Evidence Votes Logged:** ${totalVotes()}`,
+        ''
+      ];
+      state.statements.forEach((st, idx) => {
+        const vList = Array.isArray(st.votes) ? st.votes : [];
+        lines.push(
+          `## ${idx + 1}. ${st.focusArea} (${vList.length} ${vList.length === 1 ? 'vote' : 'votes'})`,
+          `- **Old Script:** ~~${st.oldScript}~~`,
+          `- **Grounded Academic Identity:** ${st.newIdentity}`,
+          `- **Daily Micro-Proof (2-Min Vote):** ${st.microProof || '—'}`
+        );
+        if (vList.length) {
+          lines.push('- **Evidence Log:**');
+          vList.forEach((v) => {
+            lines.push(`  - ${v.date}: ${v.note || 'Micro-proof completed'}`);
+          });
+        }
+        lines.push('');
+      });
+      downloadFile(`identity-rewrite-${todayISO()}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+    }
+
+    function paint() {
+      const votesCount = totalVotes();
+
+      bodyEl.innerHTML = `
+        <section class="pt-card pt-stack">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div class="pt-grid-2" style="flex:1;min-width:260px;">
+              <div class="pt-card-subtle">
+                <div class="pt-kicker">Active Identities</div>
+                <div class="pt-ir-stat-val" id="ir-stat-identities">${state.statements.length}</div>
+              </div>
+              <div class="pt-card-subtle">
+                <div class="pt-kicker">Total Evidence Votes Logged</div>
+                <div class="pt-ir-stat-val" id="ir-stat-votes">${votesCount}</div>
+              </div>
+            </div>
+            <div class="pt-btn-row">
+              <button type="button" class="pt-btn pt-btn-sm" id="ir-export-md" ${state.statements.length === 0 ? 'disabled' : ''}>Export .md</button>
+              <button type="button" class="pt-btn pt-btn-sm" id="ir-read-lesson">Read Lesson 3.6 &rarr;</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pt-card pt-zone-input pt-stack">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 class="pt-card-title" style="margin:0;">${editingId ? 'Edit Identity Rewrite' : 'Build a Grounded Identity Rewrite'}</h2>
+              <p class="pt-small" style="margin:4px 0 0;">Every 2-minute micro-action is an empirical vote for the researcher you are becoming (Clear, 2018; Bandura, 1977).</p>
+            </div>
+            <button type="button" class="pt-btn pt-btn-sm" id="ir-load-examples">Load Example Rewrites</button>
+          </div>
+
+          <div class="pt-grid-2">
+            <div class="pt-field">
+              <label class="pt-label" for="ir-old-script">Old Suffering-Culture / Fragile Script</label>
+              <textarea id="ir-old-script" class="pt-textarea" placeholder="e.g., Real academics work 70 hours a week and push through burnout...">${esc(draft.oldScript)}</textarea>
+            </div>
+            <div class="pt-field">
+              <label class="pt-label" for="ir-new-identity">New Grounded Academic Identity</label>
+              <textarea id="ir-new-identity" class="pt-textarea" placeholder="I am a researcher who...">${esc(draft.newIdentity)}</textarea>
+            </div>
+          </div>
+
+          <div class="pt-grid-2">
+            <div class="pt-field">
+              <label class="pt-label" for="ir-micro-proof">Daily Micro-Proof (2-Minute Vote)</label>
+              <input id="ir-micro-proof" type="text" class="pt-input" value="${esc(draft.microProof)}" placeholder="e.g., Write 50 words before opening email" />
+            </div>
+            <div class="pt-field">
+              <label class="pt-label" for="ir-focus-area">Focus Area</label>
+              <select id="ir-focus-area" class="pt-select">
+                ${IR_FOCUS_AREAS.map((area) => `<option value="${esc(area)}" ${draft.focusArea === area ? 'selected' : ''}>${esc(area)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div id="ir-form-err" class="pt-alert pt-alert-danger" style="display:${formErr ? 'block' : 'none'};">${esc(formErr)}</div>
+
+          <div class="pt-btn-row">
+            <button type="button" class="pt-btn pt-btn-primary" id="ir-save-btn">${editingId ? 'Update Identity Rewrite' : '+ Save Identity Rewrite'}</button>
+            ${editingId ? '<button type="button" class="pt-btn pt-btn-ghost" id="ir-cancel-edit">Cancel Edit</button>' : ''}
+          </div>
+        </section>
+
+        <section class="pt-card pt-zone-results pt-stack" id="ir-statements-section">
+          <h2 class="pt-card-title" style="margin:0;">Active Identity Cards (<span class="pt-num">${state.statements.length}</span>)</h2>
+          ${state.statements.length ? `
+            <div class="pt-stack" style="gap:14px;">
+              ${state.statements.map((st) => {
+                const vList = Array.isArray(st.votes) ? st.votes : [];
+                const noteVal = noteDrafts[st.id] || '';
+                return `
+                  <article class="pt-ir-card">
+                    <div class="pt-ir-card-head">
+                      <div class="pt-btn-row" style="gap:8px;">
+                        <span class="pt-badge pt-badge-accent">${esc(st.focusArea || 'Custom')}</span>
+                        <span class="pt-badge pt-badge-mono pt-badge-success" id="ir-votes-${esc(st.id)}">${vList.length} ${vList.length === 1 ? 'Evidence Vote' : 'Evidence Votes'}</span>
+                      </div>
+                      <div class="pt-btn-row" style="gap:6px;">
+                        <button type="button" class="pt-btn pt-btn-sm" data-ir-edit="${esc(st.id)}">Edit</button>
+                        <button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" data-ir-del="${esc(st.id)}">Delete</button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div class="pt-kicker">Retired Script</div>
+                      <p class="pt-ir-old-script">${esc(st.oldScript)}</p>
+                    </div>
+
+                    <div>
+                      <div class="pt-kicker" style="color:var(--accent);">Grounded Academic Identity</div>
+                      <p class="pt-ir-new-identity">${esc(st.newIdentity)}</p>
+                    </div>
+
+                    <div class="pt-ir-proof-box">
+                      <div class="pt-kicker">Daily Micro-Proof (2-Minute Vote)</div>
+                      <p class="pt-ir-proof-text">${esc(st.microProof || 'Take one concrete 2-minute action that embodies this identity.')}</p>
+                    </div>
+
+                    <div class="pt-ir-vote-row">
+                      <input type="text" class="pt-input" data-ir-note="${esc(st.id)}" value="${esc(noteVal)}" placeholder="Optional 1-line dated proof note (e.g., Wrote 85 words before 9 AM)..." />
+                      <button type="button" class="pt-btn pt-btn-success" data-ir-vote="${esc(st.id)}">+ Cast Evidence Vote</button>
+                    </div>
+
+                    <details class="pt-ir-log" ${vList.length > 0 && vList.length <= 3 ? 'open' : ''}>
+                      <summary>Evidence Proof Log (${vList.length} ${vList.length === 1 ? 'entry' : 'entries'})</summary>
+                      ${vList.length ? `
+                        <ul class="pt-ir-log-list">
+                          ${vList.map((v) => `
+                            <li class="pt-ir-log-item">
+                              <span><strong class="pt-num">${esc(formatDateNice(v.date))}</strong> · <span class="pt-ir-log-note">${esc(v.note || 'Completed 2-minute micro-proof vote')}</span></span>
+                              <button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" data-ir-del-vote="${esc(st.id)}:${esc(v.id)}" title="Remove vote">Remove</button>
+                            </li>`).join('')}
+                        </ul>` : '<p class="pt-small" style="margin:8px 0 0;">No evidence votes logged yet. Cast your first 2-minute vote above to start building empirical self-efficacy.</p>'}
+                    </details>
+                  </article>`;
+              }).join('')}
+            </div>` : `
+            <div class="pt-card-subtle pt-stack" style="gap:10px;">
+              <p class="pt-muted" style="margin:0;">You have not saved any identity rewrites yet. Draft your first script above or click <strong>Load Example Rewrites</strong> to start with three common academic scripts.</p>
+            </div>`}
+        </section>
+      `;
+
+      const oldEl = bodyEl.querySelector('#ir-old-script');
+      const newEl = bodyEl.querySelector('#ir-new-identity');
+      const proofEl = bodyEl.querySelector('#ir-micro-proof');
+      const areaEl = bodyEl.querySelector('#ir-focus-area');
+      const errEl = bodyEl.querySelector('#ir-form-err');
+
+      oldEl.addEventListener('input', () => {
+        draft.oldScript = oldEl.value;
+        if (draft.oldScript.trim() && draft.newIdentity.trim() && errEl) errEl.style.display = 'none';
+      });
+      newEl.addEventListener('input', () => {
+        draft.newIdentity = newEl.value;
+        if (draft.oldScript.trim() && draft.newIdentity.trim() && errEl) errEl.style.display = 'none';
+      });
+      proofEl.addEventListener('input', () => { draft.microProof = proofEl.value; });
+      areaEl.addEventListener('change', () => { draft.focusArea = areaEl.value; });
+
+      bodyEl.querySelector('#ir-save-btn').addEventListener('click', () => {
+        const oldTxt = (draft.oldScript || '').trim();
+        const newTxt = (draft.newIdentity || '').trim();
+        if (!oldTxt || !newTxt) {
+          formErr = 'Enter both your Old Script and your New Grounded Academic Identity before saving.';
+          if (errEl) { errEl.textContent = formErr; errEl.style.display = 'block'; }
+          return;
+        }
+        if (editingId) {
+          const target = state.statements.find((s) => s.id === editingId);
+          if (target) {
+            target.oldScript = oldTxt;
+            target.newIdentity = newTxt;
+            target.microProof = (draft.microProof || '').trim();
+            target.focusArea = draft.focusArea || 'Writing';
+          }
+        } else {
+          state.statements.unshift({
+            id: uid('ir'),
+            oldScript: oldTxt,
+            newIdentity: newTxt,
+            microProof: (draft.microProof || '').trim(),
+            focusArea: draft.focusArea || 'Writing',
+            createdAt: todayISO(),
+            votes: []
+          });
+        }
+        resetDraft();
+        save();
+        paint();
+      });
+
+      const cancelEdit = bodyEl.querySelector('#ir-cancel-edit');
+      if (cancelEdit) {
+        cancelEdit.addEventListener('click', () => { resetDraft(); paint(); });
+      }
+
+      bodyEl.querySelector('#ir-load-examples').addEventListener('click', () => {
+        const existing = new Set(state.statements.map((s) => (s.newIdentity || '').toLowerCase()));
+        IR_EXAMPLE_REWRITES.forEach((ex) => {
+          if (!existing.has(ex.newIdentity.toLowerCase())) {
+            state.statements.push({
+              id: uid('ir'),
+              oldScript: ex.oldScript,
+              newIdentity: ex.newIdentity,
+              microProof: ex.microProof,
+              focusArea: ex.focusArea,
+              createdAt: todayISO(),
+              votes: []
+            });
+          }
+        });
+        save();
+        paint();
+      });
+
+      bodyEl.querySelector('#ir-export-md').addEventListener('click', exportMarkdown);
+      bodyEl.querySelector('#ir-read-lesson').addEventListener('click', () => {
+        navigate('#lesson/c3-m3-l2');
+      });
+
+      bodyEl.querySelectorAll('[data-ir-note]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          noteDrafts[inp.getAttribute('data-ir-note')] = inp.value;
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-ir-vote]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-ir-vote');
+          const st = state.statements.find((s) => s.id === id);
+          if (!st) return;
+          st.votes = Array.isArray(st.votes) ? st.votes : [];
+          const note = (noteDrafts[id] || '').trim();
+          st.votes.unshift({
+            id: uid('irv'),
+            date: todayISO(),
+            note: note || st.microProof || 'Completed 2-minute micro-proof vote'
+          });
+          noteDrafts[id] = '';
+          save();
+          paint();
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-ir-del-vote]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [stId, voteId] = btn.getAttribute('data-ir-del-vote').split(':');
+          const st = state.statements.find((s) => s.id === stId);
+          if (!st || !Array.isArray(st.votes)) return;
+          st.votes = st.votes.filter((v) => v.id !== voteId);
+          save();
+          paint();
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-ir-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = state.statements.find((s) => s.id === btn.getAttribute('data-ir-edit'));
+          if (!st) return;
+          editingId = st.id;
+          draft = {
+            oldScript: st.oldScript || '',
+            newIdentity: st.newIdentity || '',
+            microProof: st.microProof || '',
+            focusArea: st.focusArea || 'Writing'
+          };
+          formErr = '';
+          paint();
+          bodyEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      bodyEl.querySelectorAll('[data-ir-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-ir-del');
+          state.statements = state.statements.filter((s) => s.id !== id);
+          if (editingId === id) resetDraft();
           save();
           paint();
         });

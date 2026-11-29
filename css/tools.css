@@ -1746,11 +1746,228 @@
 }
 
 /* ==========================================================================
+   8. GOLDEN BEHAVIORS MATRIX (Impact vs. Ease 2x2 Scatter + Active Recipe)
+   ========================================================================== */
+
+.pt-gb-scatter-wrap {
+  padding: 12px 10px;
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklch, var(--border) 82%, transparent);
+  overflow-x: auto;
+}
+
+.pt-gb-scatter-svg {
+  width: 100%;
+  max-width: 680px;
+  min-width: 310px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.pt-gb-recipe-card {
+  padding: 20px 22px;
+  border-radius: var(--radius-lg, 14px);
+  background: color-mix(in oklch, var(--success) 6%, var(--surface));
+  border: 1px solid color-mix(in oklch, var(--success) 32%, var(--border));
+  border-left: 3px solid var(--success);
+}
+
+.pt-gb-recipe-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pt-gb-recipe-step {
+  padding: 13px 15px;
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pt-gb-recipe-text {
+  font-family: var(--font-serif);
+  font-size: var(--text-base, 1.03125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: var(--text-strong);
+}
+
+.pt-gb-habit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.pt-gb-habit-card.is-active-golden {
+  border-color: color-mix(in oklch, var(--success) 48%, var(--border));
+  background: color-mix(in oklch, var(--success) 5%, var(--surface));
+  border-left: 3px solid var(--success);
+}
+
+.pt-gb-habit-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pt-gb-habit-title {
+  font-family: var(--font-serif);
+  font-size: var(--prose-size, 1.1875rem);
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--text-strong);
+}
+
+.pt-gb-metrics {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs, 0.875rem);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text);
+}
+
+/* ==========================================================================
+   9. IDENTITY REWRITE STUDIO (Script Replacement + Micro-Evidence Votes)
+   ========================================================================== */
+
+.pt-ir-stat-val {
+  font-family: var(--font-sans-strong, var(--font-sans));
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+.pt-ir-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+}
+
+.pt-ir-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+}
+
+.pt-ir-old-script {
+  font-family: var(--font-serif);
+  font-size: var(--text-base, 1.03125rem);
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.25px;
+  text-decoration-color: color-mix(in oklch, var(--text-muted) 65%, transparent);
+  margin: 3px 0 0;
+}
+
+.pt-ir-new-identity {
+  font-family: var(--font-serif);
+  font-size: var(--prose-size, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+  font-kerning: normal;
+  color: var(--text-strong);
+  margin: 4px 0 0;
+}
+
+.pt-ir-proof-box {
+  padding: 12px 15px;
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-subtle);
+  border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+}
+
+.pt-ir-proof-text {
+  font-family: var(--font-serif);
+  font-size: var(--text-base, 1.03125rem);
+  line-height: 1.45;
+  color: var(--text-strong);
+  margin: 3px 0 0;
+}
+
+.pt-ir-vote-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.pt-ir-log {
+  border-top: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+  padding-top: 10px;
+}
+
+.pt-ir-log summary {
+  cursor: pointer;
+  font-family: var(--font-sans-strong, var(--font-sans));
+  font-size: var(--text-sm, 0.96875rem);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.pt-ir-log-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pt-ir-log-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-subtle);
+  font-size: var(--text-sm, 0.96875rem);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.pt-ir-log-note {
+  font-family: var(--font-serif);
+  color: var(--text-strong);
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
 @media (max-width: 1040px) {
-  /* Smooth horizontal scroll strip for 7-tool switcher on narrow viewports */
+  /* Smooth horizontal scroll strip for tool switcher on narrow viewports */
   .pt-tool-nav {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1791,7 +2008,9 @@
   .pt-grid-3,
   .pt-ifthen-row,
   .pt-lp-woop-strip,
-  .pt-irp-why-list {
+  .pt-irp-why-list,
+  .pt-gb-recipe-steps,
+  .pt-ir-vote-row {
     grid-template-columns: 1fr;
   }
 

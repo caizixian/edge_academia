@@ -22,7 +22,7 @@ window.PowerTrio.DATA.courses.push({
     "Dismantle procrastination, doomscrolling, and impostor spirals using four concrete habit-stopping protocols and emotion-regulation science.",
     "Integrate Direction (The 12-Week Paper System), Execution (The Focus Reset), and Automation (The Writing Habit) into a sustainable 1 + 1 + 1 = 4 Academic Operating System."
   ],
-  toolIds: ["gains-journal", "mindflip", "imposter-reset", "www-tracker"],
+  toolIds: ["golden-behaviors", "identity-rewrite", "gains-journal", "mindflip", "imposter-reset", "www-tracker"],
   modules: [
     {
       id: "c3-m1",
@@ -1617,14 +1617,14 @@ window.PowerTrio.DATA.courses.push({
                 "Now zoom out and look at the entire **PhD Power Trio Academic Operating System (OS)**. Each subsystem solves one specific failure mode, and together they multiply each other:",
                 "- **Direction (*The 12-Week Paper System*):** Eliminates Q3 (Urgent, Not Important busywork) and Q4 (Not Urgent, Not Important distraction) drift via **Power Audit**, picks ONE 12-week **SMARTER** North Star goal (*Specific, Measurable, Achievable, Relevant, Time-bound*, plus Pleasure/Pain emotional anchors), and automates daily obstacle handling with **MCII** (Mental Contrasting with Implementation Intentions) and **WOOP** (Wish, Outcome, Obstacle, Plan) in **LaunchPad** [[ref:oettingen-2014-woop]].",
                 "- **Execution (*The Focus Reset*):** Repairs your 5 Focus Factors (Biology, Psychology, Environment, Behavior, Social) via **Focus Radar** and protects bounded 90-minute Power Blocks so Parkinson's Law [[ref:parkinson-1955-law]], [[ref:bryan-1967-parkinson]] works *for* you instead of letting tasks sprawl all day.",
-                "- **Automation (*The Writing Habit*):** Eliminates daily decision fatigue using **B = MAP** (*Behavior = Motivation + Ability + Prompt*), 50-word floors, Habit Stacking, **Gains Journal** [[ref:amabile-2011-progress-principle]], and bad-habit protocols—supported by the cross-cutting **Resilience** tools (**MindFlip** and **Imposter Reset Protocol**)."
+                "- **Automation (*The Writing Habit*):** Eliminates daily decision fatigue using **B = MAP** (*Behavior = Motivation + Ability + Prompt*), **Identity Rewrite Studio**, **Golden Behaviors Matrix** (with 50-word floors), Habit Stacking, **Gains Journal** [[ref:amabile-2011-progress-principle]], and bad-habit protocols—supported by the cross-cutting **Resilience** tools (**MindFlip** and **Imposter Reset Protocol**)."
               ]
             },
             {
               heading: "Your Daily & 12-Week Operating Cadence: Walk · Work · Win",
               type: "protocol",
               paragraphs: [
-                "You do not need 47 productivity hacks. Run the **Walk · Work · Win** minimum viable daily OS and let the seven workspace tools hand off cleanly across your day, week, and 12-week sprint:"
+                "You do not need 47 productivity hacks. Run the **Walk · Work · Win** minimum viable daily OS and let the nine interactive workspace tools hand off cleanly across your day, week, and 12-week sprint:"
               ],
               steps: [
                 {
@@ -1633,15 +1633,15 @@ window.PowerTrio.DATA.courses.push({
                 },
                 {
                   title: "2. WORK (Daily Protected Power Block — Direction + Execution + Automation)",
-                  detail: "Stacked right after your morning anchor: phone in another room, a 2-to-5-minute **LaunchPad** daily WOOP check, one Q2 (Important, Not Urgent deep work) SMARTER milestone, and a 50-word starter floor scaling into a bounded 90-minute (or 25-minute tiny) Power Block before opening email."
+                  detail: "Stacked right after your morning anchor: phone in another room, a 2-to-5-minute **LaunchPad** daily WOOP check, one Q2 (Important, Not Urgent deep work) SMARTER milestone, and your active **Golden Behaviors Matrix** 50-word starter floor scaling into a bounded 90-minute (or 25-minute tiny) Power Block before opening email."
                 },
                 {
                   title: "3. WIN (Daily Evening Log — Automation + Resilience)",
-                  detail: "Log 3 concrete wins in **Gains Journal** (tiny floor: 1 win) and plan 3 tomorrow wins. Use **MindFlip** (5 min/week) or **Imposter Reset Protocol** whenever doubt strikes, then detach guilt-free."
+                  detail: "Log 3 concrete wins in **Gains Journal** (tiny floor: 1 win), cast an evidence vote in **Identity Rewrite Studio**, and plan 3 tomorrow wins. Use **MindFlip** (5 min/week) or **Imposter Reset Protocol** whenever doubt strikes, then detach guilt-free."
                 },
                 {
-                  title: "4. Weekly & Monthly Cadence (7-Tool Handoff)",
-                  detail: "Every Sunday/Monday (15 min): pick 3 Tiny Wins in the **Weekly Focus Planner** (aiming for 4–5/5 weekdays). Every Friday (10 min): score your planner, review **Walk · Work · Win** (5/7 days beats burning out by Wednesday!), and celebrate wins. Every 4 weeks: re-run **Power Audit** and **Focus Radar** alongside your **LaunchPad** monthly check-in."
+                  title: "4. Weekly & Monthly Cadence (9-Tool Handoff)",
+                  detail: "Every Sunday/Monday (15 min): pick 3 Tiny Wins in the **Weekly Focus Planner** (aiming for 4–5/5 weekdays). Every Friday (10 min): score your planner, review **Walk · Work · Win** (5/7 days beats burning out by Wednesday!), and celebrate wins. Every 4 weeks: re-run **Power Audit**, **Focus Radar**, and your **Golden Behaviors Matrix** alongside your **LaunchPad** monthly check-in."
                 }
               ],
               callout: {

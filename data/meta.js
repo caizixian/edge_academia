@@ -161,6 +161,7 @@ window.PowerTrio.DATA.meta = {
       title: "The Power Audit Exercise",
       courseId: "course-1",
       toolId: "power-audit",
+      lessonId: "c1-m3-l1",
       description:
         "Map last week's real hours across the four Eisenhower quadrants—Q1 (Urgent & Important), Q2 (Important, Not Urgent), Q3 (Urgent, Not Important), and Q4 (Not Urgent, Not Important)—to expose where deep research time leaks, then reclaim 25% of Q3 + Q4 into Q2 Power Blocks."
     },
@@ -169,6 +170,7 @@ window.PowerTrio.DATA.meta = {
       title: "SMARTER Goal with Emotional Juice",
       courseId: "course-1",
       toolId: "launchpad",
+      lessonId: "c1-m6-l1",
       description:
         "Define one 12-week North Star goal (e.g., submitting a paper) sharpened with SMART specificity (Specific, Measurable, Achievable, Relevant, Time-bound) and SMARTER emotional juice (Pleasure Vision and Pain Cost anchors—called SMART+ in LaunchPad), wired into weekly and daily WOOP (Wish, Outcome, Obstacle, Plan)."
     },
@@ -177,6 +179,7 @@ window.PowerTrio.DATA.meta = {
       title: "Personal Focus Radar Baseline",
       courseId: "course-2",
       toolId: "focus-radar",
+      lessonId: "c2-m7-l1",
       description:
         "Score your 15-item baseline across Biology, Psychology, Environment, Behavior, and Social boundaries to find your biggest focus leak and track 1-week, 1-month, and 3-month gains."
     },
@@ -184,7 +187,8 @@ window.PowerTrio.DATA.meta = {
       id: "wb-4",
       title: "Golden Behaviors Matrix",
       courseId: "course-3",
-      toolId: null,
+      toolId: "golden-behaviors",
+      lessonId: "c3-m3-l3",
       description:
         "Brain-dump candidate academic habits and score them by Impact vs. Effort/Sustainability to isolate the one Golden Behavior (such as a 50-word starter floor) you can do even on awful days."
     },
@@ -192,7 +196,8 @@ window.PowerTrio.DATA.meta = {
       id: "wb-5",
       title: "Identity Rewrite",
       courseId: "course-3",
-      toolId: null,
+      toolId: "identity-rewrite",
+      lessonId: "c3-m3-l2",
       description:
         "Replace fragile outcome-chasing or suffering-culture scripts with a grounded academic identity statement backed by daily micro-evidence rather than wishful affirmations."
     },
@@ -201,6 +206,7 @@ window.PowerTrio.DATA.meta = {
       title: "Weekly & Monthly Check-In Protocols",
       courseId: "course-3",
       toolId: "gains-journal",
+      lessonId: "c3-m4-l2",
       description:
         "Install the 10-minute Friday Weekly Focus Planner review, LaunchPad's weekly and monthly check-in prompts (Weeks 4–5, 8–9, 11–12), the daily 3-win Gains Journal loop, and 4-week N=1 (single-person self-experiment) audits so your system compounds across semesters without burnout."
     }
@@ -229,6 +235,18 @@ window.PowerTrio.DATA.meta = {
       name: "Gains Journal",
       pillar: "Automation",
       tagline: "Reflect on past wins instead of worrying about future problems. Rewire your brain for progress."
+    },
+    {
+      id: "golden-behaviors",
+      name: "Golden Behaviors Matrix",
+      pillar: "Automation",
+      tagline: "Plot candidate habits by Impact vs. Ease to isolate the one tiny habit that survives awful days."
+    },
+    {
+      id: "identity-rewrite",
+      name: "Identity Rewrite Studio",
+      pillar: "Automation",
+      tagline: "Replace suffering-culture scripts with a grounded academic identity backed by daily micro-evidence."
     },
     {
       id: "mindflip",

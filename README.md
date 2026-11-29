@@ -19,23 +19,23 @@ python3 -m http.server 8080
 ```
 Then open `http://localhost:8080` in your browser.
 
-*(Note: Optional Google Fonts are linked in `index.html` and fall back gracefully to local system serif/sans/mono fonts when offline.)*
+*(100% offline: uses locally installed MB Type families with graceful system serif/sans/mono fallbacks and zero external network requests.)*
 
 ---
 
 ## Core Architecture & Features
 
-- **3 Color Themes (`Light`, `Paper`, `Dark`)**: Switch anytime from the top bar; persisted in `localStorage` under `powertrio_v1`.
-- **Overview & OS Diagnosis (`#overview`)**: Displays the Academic OS architecture (`1 + 1 + 1 = 4`), Broken Loop diagnosis, Walk · Work · Win preview, interactive Workbook checklist, and all 3 subsystem courses.
+- **Appearance Controls (`Aa ▾`)**: Switch between **3 Color Themes** (`Light`, `Paper`, `Dark`), **4 Serif Typefaces** (`Equity`, `Valkyrie`, `Heliotrope`, `Century Supra`), and **3 Reading Sizes** (`Compact 17.5px`, `Default 19px`, `Large 21px`); persisted in `localStorage` under `powertrio_v1`.
+- **Overview & OS Diagnosis (`#overview`)**: Displays the Academic OS architecture (`1 + 1 + 1 = 4`), Broken Loop diagnosis, Walk · Work · Win preview, interactive Workbook checklist (with direct **Open Tool** and **Read Lesson** links), and all 3 subsystem courses.
 - **Quick Start & Weekly Planner (`#quick-start`)**: Complete Walk · Work · Win morning protocol with bad-day floors plus the 5-step Weekly Focus Planner.
 - **Interactive Lesson Reader (`#lesson/<id>`)**:
   - Structured pedagogical sections (`Academic Reality`, `Behavioral Science`, `The Protocol`, `In Practice`, `Common Pitfalls`, `Core Principle`)
   - Clickable inline citation pills that open the slide-over **Reference Drawer**
   - Auto-saved **Workbook Exercise** fields (`text`, `textarea`, `checklist`)
   - Persisted **Personal Study & Experiment Notes** per lesson
-  - Completion checkboxes & Prev/Next navigation
+  - Completion checkboxes, sticky **On This Page** jump rail, reading progress bar, & Prev/Next navigation
 - **Academic Reference Library (`#references`)**: Filterable bibliography across Direction, Execution, Automation, and Resilience, with empirical findings and reverse-links to every citing lesson.
-- **Portal Tools Suite (`#tools/<toolId>`)**: Offline-first interactive implementations of **Power Audit**, **LaunchPad**, **Focus Radar**, **Gains Journal**, **MindFlip**, **Imposter Reset Protocol**, and **Walk · Work · Win + Weekly Planner**.
+- **Portal Tools Suite — 9 Interactive Tools (`#tools/<toolId>`)**: Offline-first interactive implementations of **Power Audit**, **LaunchPad**, **Focus Radar**, **Gains Journal**, **Golden Behaviors Matrix**, **Identity Rewrite Studio**, **MindFlip**, **Imposter Reset Protocol**, and **Walk · Work · Win + Weekly Planner**.
 - **Full-Text Search (`Cmd/Ctrl + K`)**: Instant keyboard-navigable search across courses, modules, lessons, frameworks, tools, and peer-reviewed references.
 
 ---

@@ -306,7 +306,7 @@
     var refCount = (PowerTrio.DATA && Array.isArray(PowerTrio.DATA.references)) ? PowerTrio.DATA.references.length : 0;
     var toolCount = (PowerTrio.DATA && PowerTrio.DATA.meta && Array.isArray(PowerTrio.DATA.meta.toolsCatalog))
       ? PowerTrio.DATA.meta.toolsCatalog.length
-      : 7;
+      : 9;
 
     var allCoursesExpanded = courses.length > 0 && courses.every(function (c) {
       return expandedCourses[c.id] !== false;
@@ -551,7 +551,7 @@
       html.push('<p class="hero-summary overview-prose">' + utils.formatInlineText(meta.heroSummary) + "</p>");
     }
     var refTotal = Array.isArray(data.references) ? data.references.length : 0;
-    var toolTotal = Array.isArray(meta.toolsCatalog) ? meta.toolsCatalog.length : 7;
+    var toolTotal = Array.isArray(meta.toolsCatalog) ? meta.toolsCatalog.length : 9;
     html.push('<div class="hero-meta-row">');
     if (meta.author) {
       var cleanAuthor = String(meta.author).replace(/\s*\(Practical Local Synthesis\)\s*/i, "").trim();
@@ -670,15 +670,25 @@
       html.push('<div class="workbook-grid">');
       meta.workbookChecklist.forEach(function (wb) {
         var checked = Boolean(state.workbookChecks[wb.id]);
+        var actionsHtml = "";
+        if (wb.toolId || wb.lessonId) {
+          actionsHtml =
+            '<div class="workbook-actions">' +
+            (wb.toolId
+              ? '<a class="btn btn-xs btn-soft" href="#tools/' + encodeURIComponent(wb.toolId) + '">Open Tool →</a>'
+              : "") +
+            (wb.lessonId
+              ? '<a class="btn btn-xs" href="#lesson/' + encodeURIComponent(wb.lessonId) + '">Read Lesson →</a>'
+              : "") +
+            "</div>";
+        }
         html.push(
           '<div class="workbook-item' + (checked ? " is-done" : "") + '">' +
             '<input type="checkbox" data-wb-check="' + utils.escapeHtml(wb.id) + '"' + (checked ? " checked" : "") + ' aria-label="' + utils.escapeHtml(wb.title) + '">' +
             '<div class="workbook-body">' +
             "<strong>" + utils.escapeHtml(wb.title) + "</strong>" +
             "<p>" + utils.formatInlineText(wb.description || "") + "</p>" +
-            (wb.toolId
-              ? '<a class="btn btn-xs btn-soft" href="#tools/' + encodeURIComponent(wb.toolId) + '">Open Tool →</a>'
-              : "") +
+            actionsHtml +
             "</div></div>"
         );
       });
