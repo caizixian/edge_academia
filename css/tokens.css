@@ -1,0 +1,171 @@
+/* ==========================================================================
+   The PhD Power Trio — Design Tokens & Themes (Light / Paper / Dark)
+   Modern CSS: oklch(), color-mix(), system font stacks with editorial serif
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-serif: "Newsreader", "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & Measure */
+  --sidebar-width: 308px;
+  --topbar-height: 60px;
+  --reading-max: 72ch;
+  --content-max: 1120px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-med: 240ms var(--ease-out);
+
+  /* Light Theme Defaults */
+  --bg: oklch(0.985 0.004 95);
+  --bg-subtle: oklch(0.962 0.006 95);
+  --surface: oklch(1 0 0);
+  --surface-elevated: oklch(1 0 0);
+  --surface-hover: oklch(0.97 0.006 250);
+
+  --text: oklch(0.22 0.02 255);
+  --text-strong: oklch(0.14 0.025 255);
+  --text-muted: oklch(0.47 0.02 255);
+  --text-faint: oklch(0.62 0.015 255);
+
+  --border: oklch(0.90 0.008 250);
+  --border-strong: oklch(0.81 0.014 250);
+
+  --accent: oklch(0.47 0.165 255);
+  --accent-hover: oklch(0.41 0.175 255);
+  --accent-soft: color-mix(in oklch, var(--accent) 11%, transparent);
+  --accent-text: oklch(0.99 0 0);
+
+  --success: oklch(0.52 0.15 155);
+  --success-soft: color-mix(in oklch, var(--success) 12%, transparent);
+  --warning: oklch(0.65 0.16 68);
+  --warning-soft: color-mix(in oklch, var(--warning) 14%, transparent);
+  --danger: oklch(0.56 0.20 25);
+  --danger-soft: color-mix(in oklch, var(--danger) 12%, transparent);
+
+  /* Pillar Semantic Colors */
+  --pillar-direction: oklch(0.47 0.165 255);
+  --pillar-direction-soft: color-mix(in oklch, var(--pillar-direction) 12%, transparent);
+  --pillar-execution: oklch(0.50 0.13 195);
+  --pillar-execution-soft: color-mix(in oklch, var(--pillar-execution) 12%, transparent);
+  --pillar-automation: oklch(0.57 0.15 55);
+  --pillar-automation-soft: color-mix(in oklch, var(--pillar-automation) 13%, transparent);
+  --pillar-resilience: oklch(0.51 0.15 305);
+  --pillar-resilience-soft: color-mix(in oklch, var(--pillar-resilience) 12%, transparent);
+  --pillar-quickstart: oklch(0.52 0.14 155);
+  --pillar-quickstart-soft: color-mix(in oklch, var(--pillar-quickstart) 12%, transparent);
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px oklch(0.2 0.02 255 / 0.05);
+  --shadow-sm: 0 2px 6px oklch(0.2 0.02 255 / 0.06), 0 1px 2px oklch(0.2 0.02 255 / 0.04);
+  --shadow-md: 0 10px 26px -6px oklch(0.2 0.02 255 / 0.10), 0 2px 8px oklch(0.2 0.02 255 / 0.05);
+  --shadow-lg: 0 22px 48px -10px oklch(0.18 0.02 255 / 0.18);
+
+  color-scheme: light;
+}
+
+/* Archival Paper Theme (Warm scholarly monograph cream) */
+:root[data-theme="paper"] {
+  --bg: oklch(0.958 0.015 84);
+  --bg-subtle: oklch(0.932 0.018 82);
+  --surface: oklch(0.982 0.010 86);
+  --surface-elevated: oklch(0.992 0.007 86);
+  --surface-hover: oklch(0.945 0.016 82);
+
+  --text: oklch(0.25 0.024 55);
+  --text-strong: oklch(0.17 0.028 48);
+  --text-muted: oklch(0.47 0.024 62);
+  --text-faint: oklch(0.61 0.020 68);
+
+  --border: oklch(0.875 0.020 80);
+  --border-strong: oklch(0.78 0.024 76);
+
+  --accent: oklch(0.44 0.135 28);
+  --accent-hover: oklch(0.38 0.145 28);
+  --accent-soft: color-mix(in oklch, var(--accent) 11%, transparent);
+  --accent-text: oklch(0.98 0.008 85);
+
+  --success: oklch(0.48 0.12 152);
+  --success-soft: color-mix(in oklch, var(--success) 13%, transparent);
+  --warning: oklch(0.60 0.14 68);
+  --warning-soft: color-mix(in oklch, var(--warning) 15%, transparent);
+  --danger: oklch(0.52 0.17 24);
+  --danger-soft: color-mix(in oklch, var(--danger) 12%, transparent);
+
+  --pillar-direction: oklch(0.43 0.13 250);
+  --pillar-direction-soft: color-mix(in oklch, var(--pillar-direction) 12%, transparent);
+  --pillar-execution: oklch(0.46 0.11 190);
+  --pillar-execution-soft: color-mix(in oklch, var(--pillar-execution) 12%, transparent);
+  --pillar-automation: oklch(0.52 0.13 55);
+  --pillar-automation-soft: color-mix(in oklch, var(--pillar-automation) 13%, transparent);
+  --pillar-resilience: oklch(0.46 0.13 308);
+  --pillar-resilience-soft: color-mix(in oklch, var(--pillar-resilience) 12%, transparent);
+  --pillar-quickstart: oklch(0.47 0.12 152);
+  --pillar-quickstart-soft: color-mix(in oklch, var(--pillar-quickstart) 12%, transparent);
+
+  --shadow-xs: 0 1px 2px oklch(0.25 0.03 55 / 0.06);
+  --shadow-sm: 0 2px 8px oklch(0.25 0.03 55 / 0.07);
+  --shadow-md: 0 12px 28px -6px oklch(0.25 0.03 55 / 0.12);
+  --shadow-lg: 0 24px 52px -10px oklch(0.22 0.03 55 / 0.20);
+
+  color-scheme: light;
+}
+
+/* Dark Theme (Obsidian slate) */
+:root[data-theme="dark"] {
+  --bg: oklch(0.155 0.015 260);
+  --bg-subtle: oklch(0.185 0.016 260);
+  --surface: oklch(0.20 0.017 260);
+  --surface-elevated: oklch(0.235 0.019 260);
+  --surface-hover: oklch(0.255 0.022 258);
+
+  --text: oklch(0.90 0.012 90);
+  --text-strong: oklch(0.97 0.008 90);
+  --text-muted: oklch(0.69 0.015 255);
+  --text-faint: oklch(0.54 0.015 255);
+
+  --border: oklch(0.295 0.018 260);
+  --border-strong: oklch(0.38 0.022 260);
+
+  --accent: oklch(0.70 0.15 252);
+  --accent-hover: oklch(0.76 0.15 252);
+  --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+  --accent-text: oklch(0.14 0.02 260);
+
+  --success: oklch(0.69 0.14 155);
+  --success-soft: color-mix(in oklch, var(--success) 16%, transparent);
+  --warning: oklch(0.76 0.14 75);
+  --warning-soft: color-mix(in oklch, var(--warning) 16%, transparent);
+  --danger: oklch(0.68 0.18 25);
+  --danger-soft: color-mix(in oklch, var(--danger) 16%, transparent);
+
+  --pillar-direction: oklch(0.70 0.15 252);
+  --pillar-direction-soft: color-mix(in oklch, var(--pillar-direction) 16%, transparent);
+  --pillar-execution: oklch(0.70 0.12 195);
+  --pillar-execution-soft: color-mix(in oklch, var(--pillar-execution) 16%, transparent);
+  --pillar-automation: oklch(0.76 0.14 65);
+  --pillar-automation-soft: color-mix(in oklch, var(--pillar-automation) 16%, transparent);
+  --pillar-resilience: oklch(0.72 0.14 305);
+  --pillar-resilience-soft: color-mix(in oklch, var(--pillar-resilience) 16%, transparent);
+  --pillar-quickstart: oklch(0.70 0.13 155);
+  --pillar-quickstart-soft: color-mix(in oklch, var(--pillar-quickstart) 16%, transparent);
+
+  --shadow-xs: 0 1px 2px oklch(0.05 0.01 260 / 0.35);
+  --shadow-sm: 0 2px 8px oklch(0.05 0.01 260 / 0.40);
+  --shadow-md: 0 12px 28px -6px oklch(0.04 0.01 260 / 0.55);
+  --shadow-lg: 0 24px 54px -10px oklch(0.03 0.01 260 / 0.72);
+
+  color-scheme: dark;
+}

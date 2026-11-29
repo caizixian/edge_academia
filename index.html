@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The PhD Power Trio — Academic Operating System</title>
+  <meta name="description" content="A research-backed, offline-first Academic Operating System integrating Direction, Execution, Automation, Quick Start (Walk · Work · Win), Interactive Portal Tools, and Academic References.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%23ffffff'%3EPT%3C/text%3E%3C/svg%3E">
+
+  <!-- Optional Google Fonts with graceful offline system serif/sans/mono fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Prevent theme flash on load -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("powertrio_v1");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.theme === "light" || parsed.theme === "paper" || parsed.theme === "dark")) {
+            document.documentElement.setAttribute("data-theme", parsed.theme);
+          }
+        }
+      } catch (_e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/tools.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+
+  <!-- Canonical load order: data -> store -> search/customizer/export -> tools -> app -->
+  <script defer src="data/references.js"></script>
+  <script defer src="data/meta.js"></script>
+  <script defer src="data/course-1.js"></script>
+  <script defer src="data/course-2.js"></script>
+  <script defer src="data/course-3.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/customizer.js"></script>
+  <script defer src="js/export.js"></script>
+  <script defer src="js/tools.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="btn-sidebar-toggle" class="btn btn-icon" aria-label="Toggle table of contents" title="Toggle navigation sidebar">
+        ☰
+      </button>
+      <a class="topbar-brand" href="#overview">
+        <span class="brand-mark" aria-hidden="true">PT</span>
+        <span class="brand-copy">
+          <span class="brand-title">The PhD Power Trio</span>
+          <span class="brand-sub">Academic Operating System</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btn-search-open" class="search-trigger" aria-label="Search curriculum and references">
+        <span>Search</span>
+        <kbd class="hide-sm">⌘K</kbd>
+      </button>
+
+      <div class="theme-switcher hide-sm" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="paper" aria-pressed="true">Paper</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+
+      <button type="button" id="btn-customize-toggle" class="btn btn-sm" aria-pressed="false">
+        Customize
+      </button>
+
+      <button type="button" class="btn btn-sm" popovertarget="workspace-menu" aria-haspopup="menu">
+        Export / Print ▾
+      </button>
+
+      <div id="workspace-menu" popover="auto" class="popover-menu" role="menu">
+        <div class="menu-label">Theme</div>
+        <div style="display:flex;gap:4px;padding:4px 8px;">
+          <button type="button" class="btn btn-xs" data-theme-choice="light">Light</button>
+          <button type="button" class="btn btn-xs" data-theme-choice="paper">Paper</button>
+          <button type="button" class="btn btn-xs" data-theme-choice="dark">Dark</button>
+        </div>
+        <div class="menu-sep"></div>
+        <div class="menu-label">Export &amp; Backup</div>
+        <button type="button" class="menu-item" data-ws-action="export-md">Export Handbook (.md)</button>
+        <button type="button" class="menu-item" data-ws-action="export-json">Export Workspace (.json)</button>
+        <button type="button" class="menu-item" data-ws-action="import-json">Import Workspace (.json)</button>
+        <div class="menu-sep"></div>
+        <div class="menu-label">Print / Save PDF</div>
+        <button type="button" class="menu-item" data-ws-action="print-view">Print Current View</button>
+        <button type="button" class="menu-item" data-ws-action="print-handbook">Print Full Handbook</button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item is-danger" data-ws-action="reset-curriculum">Reset Curriculum Edits…</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Course Table of Contents"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <main class="main-content" id="main-content" tabindex="-1">
+      <div id="view-root"></div>
+      <div id="print-root" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <!-- Slide-over Reference Drawer -->
+  <div class="ref-drawer-backdrop" id="ref-drawer-backdrop"></div>
+  <aside class="ref-drawer" id="ref-drawer" aria-label="Academic Reference Details" aria-hidden="true">
+    <div class="ref-drawer-head">
+      <strong style="font-family:var(--font-serif);font-size:1.05rem;">Evidence &amp; Citation</strong>
+      <button type="button" id="btn-ref-drawer-close" class="btn btn-ghost btn-icon" aria-label="Close reference drawer">✕</button>
+    </div>
+    <div class="ref-drawer-body" id="ref-drawer-body"></div>
+  </aside>
+
+  <!-- Full-Text Search Dialog (Cmd/Ctrl+K) -->
+  <dialog id="search-dialog" class="app-dialog" aria-label="Search curriculum and references">
+    <div class="search-input-wrap">
+      <input id="search-input" type="search" placeholder="Search lessons, deep focus, writing habits, tools, or papers…" autocomplete="off">
+      <button type="button" class="btn btn-xs" onclick="document.getElementById('search-dialog').close()">Esc</button>
+    </div>
+    <div id="search-filters" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px;border-bottom:1px solid var(--border);background:var(--bg-subtle);">
+      <button type="button" class="btn btn-xs is-active" data-filter="all">All</button>
+      <button type="button" class="btn btn-xs" data-filter="lessons">Curriculum</button>
+      <button type="button" class="btn btn-xs" data-filter="tools">Portal Tools</button>
+      <button type="button" class="btn btn-xs" data-filter="references">References</button>
+    </div>
+    <div id="search-results" class="search-results"></div>
+  </dialog>
+
+  <!-- Customizer Studio Modal & Confirmation Dialog -->
+  <dialog id="editor-dialog" class="app-dialog is-wide" aria-label="Curriculum Editor"></dialog>
+  <dialog id="confirm-dialog" class="app-dialog" aria-label="Confirm Action"></dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+</body>
+</html>

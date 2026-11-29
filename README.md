@@ -1,0 +1,94 @@
+# The PhD Power Trio — Academic Operating System
+
+An interactive, offline-first local study portal, workbook, interactive tool suite, and curriculum customization studio built for **The PhD Power Trio** (*Direction · Execution · Automation*).
+
+Zero build steps, zero dependencies (`node_modules` free), and works directly via `file://` or any static HTTP server.
+
+---
+
+## Quick Start
+
+### Option 1: Open directly via `file://`
+Double-click `index.html` (or open it in Chrome, Safari, Edge, or Firefox). All curriculum data, interactive tools, search, reference drawer, and `localStorage` persistence work offline without a server.
+
+### Option 2: Run a local static server
+Run inside the project folder:
+```bash
+cd path/to/edge_academia
+python3 -m http.server 8080
+```
+Then open `http://localhost:8080` in your browser.
+
+*(Note: Optional Google Fonts are linked in `index.html` and fall back gracefully to local system serif/sans/mono fonts when offline.)*
+
+---
+
+## Core Architecture & Features
+
+- **3 Color Themes (`Light`, `Paper`, `Dark`)**: Switch anytime from the top bar; persisted in `localStorage` under `powertrio_v1`.
+- **Overview & OS Diagnosis (`#overview`)**: Displays the Academic OS architecture (`1 + 1 + 1 = 4`), Broken Loop diagnosis, Walk · Work · Win preview, interactive Workbook checklist, and all 3 subsystem courses.
+- **Quick Start & Weekly Planner (`#quick-start`)**: Complete Walk · Work · Win morning protocol with bad-day floors plus the 5-step Weekly Focus Planner.
+- **Interactive Lesson Reader (`#lesson/<id>`)**:
+  - Structured pedagogical sections (`Academic Reality`, `Behavioral Science`, `The Protocol`, `In Practice`, `Common Pitfalls`, `Core Principle`)
+  - Clickable inline citation pills that open the slide-over **Reference Drawer**
+  - Auto-saved **Workbook Exercise** fields (`text`, `textarea`, `checklist`)
+  - Persisted **Personal Study & Experiment Notes** per lesson
+  - Completion checkboxes & Prev/Next navigation
+- **Academic Reference Library (`#references`)**: Filterable bibliography across Direction, Execution, Automation, and Resilience, with empirical findings and reverse-links to every citing lesson.
+- **Portal Tools Suite (`#tools/<toolId>`)**: Offline-first interactive implementations of **Power Audit**, **LaunchPad**, **Focus Radar**, **Gains Journal**, **MindFlip**, **Imposter Reset Protocol**, and **Walk · Work · Win + Weekly Planner**.
+- **Full-Text Search (`Cmd/Ctrl + K`)**: Instant keyboard-navigable search across courses, modules, lessons, frameworks, tools, and peer-reviewed references.
+
+---
+
+## Customizing the Curriculum
+
+Click **Customize** in the top header to enter **Customize Curriculum Mode**:
+
+1. **Edit Courses & Modules**: Update course titles, subtitles, epigraphs, overviews, outcomes, module numbers, titles, and summaries.
+2. **Edit Lessons**: Modify lesson titles, numbers, durations, hooks, pedagogical sections (add/delete/reorder sections, paragraphs, bullets, numbered steps, callouts), workbook exercise prompts/fields, and key takeaways.
+3. **Restructure & Author**:
+   - Add custom modules to any course
+   - Add custom lessons to any module
+   - Duplicate existing lessons as templates
+   - Reorder modules and lessons (`↑` / `↓`)
+   - Archive/hide original lessons or modules (toggle **Show Archived** to restore them anytime)
+4. **Reset**: Reset an individual edited lesson back to the original curriculum, or **Reset All** curriculum customizations while keeping your lesson completions, notes, and tool data.
+
+---
+
+## Export, Import & Print / PDF
+
+Open **Export / Print ▾** in the top bar:
+
+- **Export Handbook (`.md`)**: Generates a standalone Markdown handbook containing your customized curriculum, completed exercises, personal notes, and formatted academic bibliography.
+- **Export Workspace (`.json`)**: Downloads a complete backup (`powertrio_v1`) including theme, lesson progress, exercise responses, personal notes, workbook checks, curriculum customizations, and all Portal tool data.
+- **Import Workspace (`.json`)**: Restores a previously exported `.json` backup with a preview confirmation dialog.
+- **Print Current View / Print Full Handbook**: Uses `css/print.css` to produce clean print or Save-to-PDF output.
+
+---
+
+## Project File Map
+
+```text
+index.html              Application shell & script loading order
+README.md               Documentation
+css/
+  tokens.css            Design tokens & Light / Paper / Dark oklch themes
+  layout.css            Sticky topbar, collapsible sidebar & responsive drawer
+  components.css        Editorial views, lesson blocks, drawer, dialogs
+  tools.css             Portal Tools Suite styles
+  print.css             Print / PDF stylesheet
+data/
+  references.js         Academic bibliography (window.PowerTrio.DATA.references)
+  meta.js               OS diagnosis, Quick Start, Weekly Planner, tools catalog
+  course-1.js           Course 1: The 12-Week Paper System (Direction)
+  course-2.js           Course 2: The Focus Reset (Execution)
+  course-3.js           Course 3: The Writing Habit (Automation)
+js/
+  state.js              window.PowerTrio.Store & Utils (localStorage key: powertrio_v1)
+  search.js             Cmd/Ctrl+K search dialog
+  customizer.js         Curriculum Customization Studio
+  export.js             JSON backup/restore, Markdown handbook export, Print
+  tools.js              window.PowerTrio.Tools interactive suite
+  app.js                Hash router, sidebar TOC, view renderers, Reference Drawer
+```

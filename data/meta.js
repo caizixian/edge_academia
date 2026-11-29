@@ -1,0 +1,252 @@
+window.PowerTrio = window.PowerTrio || {};
+window.PowerTrio.DATA = window.PowerTrio.DATA || { meta: null, courses: [], references: [] };
+
+window.PowerTrio.DATA.meta = {
+  title: "The PhD Power Trio",
+  subtitle: "Your Academic Operating System",
+  author: "Simo Hosio, PhD — Edge Academia",
+  tagline: "Get more real research done in 90 minutes than you used to in a full day.",
+  heroSummary:
+    "Listen: you're smart enough, and you already work hard enough. If your days still vanish into reactive email, scattered drafts, and Sunday-night guilt, that isn't a character flaw—it's a plain old operating-system failure. Where you aim (Direction), whether you can hold deep attention when you sit down (Execution), and whether the daily writing runs without willpower (Automation) decide how much real scholarship you finish—reinforced by a cross-cutting **Resilience** layer (`MindFlip` and `Imposter Reset Protocol`) that keeps setbacks and self-doubt from derailing your week. Fix the system as one connected loop, and 1 + 1 + 1 = 4.",
+  synthesisNote:
+    "Three interlocking subsystems—Direction, Execution, and Automation—supported by daily Resilience tools, the Quick Start Guide, the Weekly Focus Planner, and companion bonus playbooks.",
+  osDiagnosis: {
+    brokenLoop: [
+      "No clear direction",
+      "Work on whatever feels urgent",
+      "Can't focus",
+      "Panic before deadline",
+      "Heroic burst",
+      "Burnout",
+      "Guilt"
+    ],
+    enemy: "Academic Suffering Culture",
+    coreEquation: "1 + 1 + 1 = 4",
+    pillars: [
+      {
+        id: "direction",
+        name: "Direction",
+        courseId: "course-1",
+        summary:
+          "Know exactly what to work on and why. Audit where your hours actually go, cut the noise that leads nowhere, lock in one 12-week North Star goal with real emotional juice, and run it through weekly and daily MCII (Mental Contrasting with Implementation Intentions) and WOOP (Wish, Outcome, Obstacle, Plan) loops."
+      },
+      {
+        id: "execution",
+        name: "Execution",
+        courseId: "course-2",
+        summary:
+          "Actually do the work when you sit down. Diagnose your biggest focus leaks across five controllable factors—Biology, Psychology, Environment, Behavior, and Social boundaries—until a protected 90-minute Power Block becomes your normal morning."
+      },
+      {
+        id: "automation",
+        name: "Automation",
+        courseId: "course-3",
+        summary:
+          "Make daily writing and research progress run on zero willpower. Use BJ Fogg's B = MAP (Behavior = Motivation + Ability + Prompt) formula, the 50-word starter floor, habit stacking, the Gains Journal, and four concrete protocols for dismantling bad habits so consistency becomes automatic."
+      }
+    ],
+    resilienceLayer: {
+      name: "Resilience",
+      tools: ["mindflip", "imposter-reset"],
+      summary:
+        "A cross-cutting mental resilience layer supporting Direction, Execution, and Automation: **MindFlip** keeps core research reframes in active retrieval rotation, while the **Imposter Reset Protocol** interrupts self-doubt spirals in five minutes when setbacks hit."
+    }
+  },
+  bonuses: [
+    {
+      id: "bonus-sprint-planner",
+      title: "The Focus Sprint Planner",
+      summary:
+        "Structured sprint-planning templates that turn a 12-week North Star milestone into concrete weekly and daily execution blocks."
+    },
+    {
+      id: "bonus-north-star-navigator",
+      title: "The North Star Navigator",
+      summary:
+        "A guided direction tool for clarifying long-horizon academic goals and translating them into one clear 12-week target."
+    },
+    {
+      id: "bonus-sharp-grants",
+      title: "The S.H.A.R.P. Grants Recording",
+      summary:
+        "A dedicated session showing how to apply the Direction and Execution frameworks directly to high-stakes academic grant writing."
+    }
+  ],
+  quickStart: {
+    title: "Quick Start Guide: Walk. Work. Win. (WWW)",
+    subtitle: "Do more and burn out less with three tiny daily moves, done before lunch.",
+    introParagraphs: [
+      "Most quick-start guides hand you 47 tactics and a 60-page PDF, stacking tools on top of tools until you drown a little more. To build this one, I burned the stack. You don't need more complexity inside a messy, old, cluttered academic schedule—you need three moves so small they're ridiculously doable.",
+      "**Walk. Work. Win. (WWW)** is one tiny daily move for each subsystem of your Academic Operating System. The order matters: each move leaves your brain in the exact state the next move needs. The morning **Walk** primes divergent thinking and restores directed attention [[ref:oppezzo-2014-walking]] [[ref:berman-2008-nature]]; that primed brain powers one protected 90-minute **Work** block before email or Slack [[ref:parkinson-1955-law]] [[ref:bryan-1967-parkinson]]; and logging three **Wins** before bed turns today's effort into an evidence file your brain wants to repeat tomorrow [[ref:seligman-2005-positive]] [[ref:amabile-2011-progress-principle]].",
+      "Don't aim for a perfect 7/7 week and burn out by Wednesday. Five out of seven days beats heroic collapse—and after one week, the loop starts carrying itself.",
+      "Start your one-week tracker by naming **this week's ONE career-altering result** at the top, then check off your daily Walk, Work, and Win boxes. Notice that the **Power Block** is usually the part that breaks first—focusing is a trainable skill rather than a personality trait, which is why **The Focus Reset** (Execution) trains it directly."
+    ],
+    trackerCue: "This week's ONE career-altering result: ______",
+    whenBlockBreaks:
+      "The Power Block is the hardest of the three moves because it asks for your full attention. When it breaks, focus is the trainable bottleneck—and the five-factor Focus Reset exists to fix it.",
+    moves: [
+      {
+        id: "walk",
+        step: "1. WALK",
+        subtitle: "Your morning starter",
+        protocol:
+          "Get outside in the morning and walk for 20 to 45 minutes. Skip the podcast or audiobook on hard days—just you, fresh air, and your one big question for the day. Walking isn't just 'wellness': Stanford experiments show walking boosts divergent creative thinking by ~60% compared to sitting (with carryover after you sit back down) [[ref:oppezzo-2014-walking]], and walking in green space actively restores the depleted directed attention you burn through in deep research [[ref:berman-2008-nature]]. Half a paper outline untangles itself around kilometer two.",
+        tinyVersion: "Bad day or tight morning? Just get out the door. Ten minutes counts.",
+        identityAnchor: "I'm an academic who moves daily.",
+        citationIds: ["ref:oppezzo-2014-walking", "ref:berman-2008-nature"]
+      },
+      {
+        id: "work",
+        step: "2. WORK",
+        subtitle: "One Power Block (Direction + Execution)",
+        protocol:
+          "Before lunch, before email, before Slack, execute one 90-minute Power Block on the single most important result you can move today. Phone in another room (mere physical presence drains working memory) [[ref:ward-2017-brain-drain]], door closed, ambient music on. Follow two rules: (1) Pick the right thing—almost never the urgent firefighting, always the important-but-not-urgent manuscript, grant section, or analysis (Eisenhower Quadrant 2), named the night before or on your walk [[ref:covey-1989-7habits]]. (2) Protect the block—Parkinson's Law cuts both ways: give a paper section four open hours and it eats four hours; box it into 90 protected minutes and your pacing goals sharpen immediately [[ref:parkinson-1955-law]] [[ref:bryan-1967-parkinson]].",
+        tinyVersion: "Can't find 90 minutes? Protect 25. One block, before the noise, on the one thing.",
+        identityAnchor: "I do my most important work before letting in any chaos to my day.",
+        citationIds: ["ref:parkinson-1955-law", "ref:bryan-1967-parkinson", "ref:ward-2017-brain-drain", "ref:covey-1989-7habits"]
+      },
+      {
+        id: "win",
+        step: "3. WIN",
+        subtitle: "Log three wins at night",
+        protocol:
+          "Before bed, write down three things that went well today—work or life, big or small. Submitted the review, took that morning walk (you gifted yourself something good), said no to a pointless meeting, wrote 150 clean words. Seligman's Three Good Things trials showed logging three daily wins for one week raised happiness and lowered depressive symptoms six months later [[ref:seligman-2005-positive]], and Amabile's ~12,000 diary entries proved that visible forward progress on meaningful work is the #1 driver of inner work life [[ref:amabile-2011-progress-principle]]. This is the tiny journaling engine that builds an evidence file in your own handwriting.",
+        tinyVersion: "Exhausted and out of time? Log one win. Write one.",
+        identityAnchor: "I make progress, I notice my progress, and my brain repeats it.",
+        citationIds: ["ref:seligman-2005-positive", "ref:amabile-2011-progress-principle"]
+      }
+    ]
+  },
+  weeklyPlanner: {
+    title: "Weekly Focus Planner",
+    subtitle: "For academics to just get it done — 5-step weekly cadence",
+    steps: [
+      {
+        step: 1,
+        title: "Choose Your 1-Week North Star Goal",
+        prompt:
+          "What ONE goal, when achieved, would make this week a big win? Replace the sprawling Monday guilt list with a single target [[ref:locke-2002-goal-setting]]. Then pour real emotional juice into it: Why does it matter? How will Friday feel when it's done, and what will it unlock?"
+      },
+      {
+        step: 2,
+        title: "Break It Down into 3–5 Tiny Wins",
+        prompt:
+          "Cut 'finish the paper' into 3 to 5 laughably doable 25–50 minute tasks [[ref:fogg-2019-tiny-habits]]. Only list what realistically fits in your actual week—if it doesn't fit, go back to Step 1 and shrink the North Star."
+      },
+      {
+        step: 3,
+        title: "Schedule Non-negotiable Focus Blocks",
+        prompt:
+          "Assign each Tiny Win to a real calendar slot across Monday–Friday before meetings colonize your week [[ref:silvia-2018-write-a-lot]]. Protect these blocks like a lecture you cannot skip."
+      },
+      {
+        step: 4,
+        title: "Identify & Limit Your #1 Distraction",
+        prompt:
+          "Name the single derailer that always hijacks your week (morning inbox, lab Slack, doomscrolling, perfectionist tweaking) and write one concrete mitigation rule [[ref:gollwitzer-2006-meta]]. Then lock in three quick mental commitments [[ref:oettingen-2001-frt]]: (1) commit to reducing that distraction, (2) visualize succeeding at every Tiny Win this week, and (3) visualize failing to finish and the real pain you'll feel—turning fear of failure into fuel."
+      },
+      {
+        step: 5,
+        title: "Reflect on the Past Week",
+        prompt:
+          "Take 10 minutes on Friday: count your completed focus blocks (___ / 5), check Yes/No on your North Star goal, note how the week felt, log 'This week, I succeeded at ___' to wire self-efficacy [[ref:bandura-1977-self-efficacy]] [[ref:sullivan-2021-gap-gain]], and lock in one empowering sentence for Monday: 'Next week, I will ___.'"
+      }
+    ],
+    closingMaxim:
+      "Remember: The secret to productivity in academia isn't doing more. It's doing the right things consistently."
+  },
+  workbookChecklist: [
+    {
+      id: "wb-1",
+      title: "The Power Audit Exercise",
+      courseId: "course-1",
+      toolId: "power-audit",
+      description:
+        "Map last week's real hours across the four Eisenhower quadrants—Q1 (Urgent & Important), Q2 (Important, Not Urgent), Q3 (Urgent, Not Important), and Q4 (Not Urgent, Not Important)—to expose where deep research time leaks, then reclaim 25% of Q3 + Q4 into Q2 Power Blocks."
+    },
+    {
+      id: "wb-2",
+      title: "SMARTER Goal with Emotional Juice",
+      courseId: "course-1",
+      toolId: "launchpad",
+      description:
+        "Define one 12-week North Star goal (e.g., submitting a paper) sharpened with SMART specificity (Specific, Measurable, Achievable, Relevant, Time-bound) and SMARTER emotional juice (Pleasure Vision and Pain Cost anchors—called SMART+ in LaunchPad), wired into weekly and daily WOOP (Wish, Outcome, Obstacle, Plan)."
+    },
+    {
+      id: "wb-3",
+      title: "Personal Focus Radar Baseline",
+      courseId: "course-2",
+      toolId: "focus-radar",
+      description:
+        "Score your 15-item baseline across Biology, Psychology, Environment, Behavior, and Social boundaries to find your biggest focus leak and track 1-week, 1-month, and 3-month gains."
+    },
+    {
+      id: "wb-4",
+      title: "Golden Behaviors Matrix",
+      courseId: "course-3",
+      toolId: null,
+      description:
+        "Brain-dump candidate academic habits and score them by Impact vs. Effort/Sustainability to isolate the one Golden Behavior (such as a 50-word starter floor) you can do even on awful days."
+    },
+    {
+      id: "wb-5",
+      title: "Identity Rewrite",
+      courseId: "course-3",
+      toolId: null,
+      description:
+        "Replace fragile outcome-chasing or suffering-culture scripts with a grounded academic identity statement backed by daily micro-evidence rather than wishful affirmations."
+    },
+    {
+      id: "wb-6",
+      title: "Weekly & Monthly Check-In Protocols",
+      courseId: "course-3",
+      toolId: "gains-journal",
+      description:
+        "Install the 10-minute Friday Weekly Focus Planner review, LaunchPad's weekly and monthly check-in prompts (Weeks 4–5, 8–9, 11–12), the daily 3-win Gains Journal loop, and 4-week N=1 (single-person self-experiment) audits so your system compounds across semesters without burnout."
+    }
+  ],
+  toolsCatalog: [
+    {
+      id: "power-audit",
+      name: "Power Audit",
+      pillar: "Direction",
+      tagline: "5-minute Eisenhower matrix wake-up call. See how much time you actually spend on what matters."
+    },
+    {
+      id: "launchpad",
+      name: "LaunchPad",
+      pillar: "Direction",
+      tagline: "Transform vague ambitions into a 12-week goal with daily WOOP (Wish, Outcome, Obstacle, Plan) planning and weekly strategy."
+    },
+    {
+      id: "focus-radar",
+      name: "Focus Radar",
+      pillar: "Execution",
+      tagline: "Discover where your focus breaks down across 5 key factors. Get your Academic Focus Score."
+    },
+    {
+      id: "gains-journal",
+      name: "Gains Journal",
+      pillar: "Automation",
+      tagline: "Reflect on past wins instead of worrying about future problems. Rewire your brain for progress."
+    },
+    {
+      id: "mindflip",
+      name: "MindFlip",
+      pillar: "Resilience",
+      tagline: "Practice mental reframes that reject suffering. One deck for the setbacks of academic life."
+    },
+    {
+      id: "imposter-reset",
+      name: "Imposter Reset Protocol",
+      pillar: "Resilience",
+      tagline: "Interrupt the Imposter Spiral, defuse negative self-talk, and reset your focus in 5 minutes."
+    },
+    {
+      id: "www-tracker",
+      name: "Walk · Work · Win + Weekly Planner",
+      pillar: "Quick Start",
+      tagline: "Interactive 7-day Walk · Work · Win habit tracker and 5-step Weekly Focus Planner."
+    }
+  ]
+};

@@ -1,0 +1,108 @@
+/* ==========================================================================
+   The PhD Power Trio — Print & PDF Stylesheet
+   ========================================================================== */
+
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="paper"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --bg-subtle: #f7f7f7;
+    --text: #1c1e21;
+    --text-strong: #000000;
+    --text-muted: #4b5563;
+    --border: #d1d5db;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .topbar,
+  .sidebar,
+  .sidebar-backdrop,
+  .customize-banner,
+  .customize-toolbar,
+  .lesson-footer-nav,
+  .ref-drawer,
+  .ref-drawer-backdrop,
+  .toast-region,
+  dialog,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+  }
+
+  /* When #print-root has content prepared by Export.printHandbook(), print it cleanly;
+     otherwise print the visible #view-root cleanly. */
+  body.is-printing-handbook #view-root {
+    display: none !important;
+  }
+
+  body.is-printing-handbook #print-root {
+    display: block !important;
+  }
+
+  .print-cover {
+    padding: 28pt 0 20pt;
+    border-bottom: 2pt solid #111827;
+    margin-bottom: 20pt;
+  }
+
+  .print-cover h1 {
+    font-family: var(--font-serif);
+    font-size: 26pt;
+    margin-bottom: 6pt;
+  }
+
+  .print-course {
+    page-break-before: always;
+  }
+
+  .print-lesson {
+    margin-bottom: 20pt;
+    padding-bottom: 14pt;
+    border-bottom: 1pt solid #e5e7eb;
+    break-inside: avoid-page;
+  }
+
+  .ped-section,
+  .exercise-card,
+  .takeaways-card,
+  .course-card,
+  .move-card,
+  .planner-step-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+  }
+
+  .cite-pill {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: #374151 !important;
+    font-family: var(--font-serif) !important;
+    font-size: 0.92em !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #6b7280;
+  }
+}
