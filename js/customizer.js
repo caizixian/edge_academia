@@ -215,6 +215,7 @@
           type: "protocol",
           paragraphs: [""],
           bullets: [],
+          ordered: [],
           steps: [],
           callout: null
         }
@@ -312,6 +313,9 @@
             '<div class="field-group"><label>Bullets (one bullet per line)</label>' +
             '<textarea class="textarea" rows="2" data-sec-field="bullets">' +
             utils.escapeHtml((sec.bullets || []).join("\n")) + "</textarea></div>" +
+            '<div class="field-group"><label>Numbered List (one item per line)</label>' +
+            '<textarea class="textarea" rows="2" data-sec-field="ordered">' +
+            utils.escapeHtml((sec.ordered || []).join("\n")) + "</textarea></div>" +
             '<div class="field-group"><label>Numbered Steps (one per line: <code>Step Title :: Step detail</code>)</label>' +
             '<textarea class="textarea" rows="2" data-sec-field="steps">' +
             utils.escapeHtml(stepsText) + "</textarea></div>" +
@@ -427,6 +431,11 @@
           .querySelector('[data-sec-field="bullets"]')
           .value.split("\n")
           .map(function (b) { return b.trim(); })
+          .filter(Boolean);
+        sec.ordered = card
+          .querySelector('[data-sec-field="ordered"]')
+          .value.split("\n")
+          .map(function (o) { return o.trim(); })
           .filter(Boolean);
         sec.steps = card
           .querySelector('[data-sec-field="steps"]')

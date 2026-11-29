@@ -70,12 +70,12 @@ window.PowerTrio.DATA.courses.push({
               paragraphs: [
                 "Most focus advice fails because it treats focus as a single dial (\"just put on a Pomodoro timer!\"). In reality, your ability to sit down and produce deep academic work is governed by **five interacting factors**. If four are strong and one is broken, that single leak drains the whole system:"
               ],
-              bullets: [
-                "**1. Biology:** Sleep quality, daytime energy rhythms, hydration, light, and physiological state.",
-                "**2. Psychology:** Mental static, emotional avoidance, journaling clarity, walking resets, and task chunking.",
-                "**3. Environment:** Desk clutter, sightlines, ambient sound (~70 dB, or decibels), lighting, and daily nature exposure.",
-                "**4. Behavior:** Reliable start triggers, micro-deliverables, self-interruption capture, and phone exile.",
-                "**5. Social:** Calendar boundaries, saying no without guilt, supervisor alignment, and silencing workplace FoMO (Fear of Missing Out)."
+              ordered: [
+                "**Biology:** Sleep quality, daytime energy rhythms, hydration, light, and physiological state.",
+                "**Psychology:** Mental static, emotional avoidance, journaling clarity, walking resets, and task chunking.",
+                "**Environment:** Desk clutter, sightlines, ambient sound (~70 dB, or decibels), lighting, and daily nature exposure.",
+                "**Behavior:** Reliable start triggers, micro-deliverables, self-interruption capture, and phone exile.",
+                "**Social:** Calendar boundaries, saying no without guilt, supervisor alignment, and silencing workplace FoMO (Fear of Missing Out)."
               ],
               steps: [
                 {
@@ -312,10 +312,10 @@ window.PowerTrio.DATA.courses.push({
             {
               heading: "The Science of Expressive Writing, Phoneless Walks & Chunking",
               type: "science",
-              paragraphs: [
-                "**1. Pen-and-paper expressive journaling clears working memory.** Building on **Pennebaker & Beall's (1986)** disclosure paradigm [[ref:pennebaker-1986-disclosure]], **Joanne Frattaroli's (2006)** meta-analysis of **146 randomized studies** [[ref:frattaroli-2006-disclosure]] established that structured expressive writing measurably reduces psychological distress and cognitive intrusion, especially when targeting unresolved stressors. Putting messy thoughts onto physical paper slows your racing mind down to handwriting speed—and serves as healthy rebellion against living every thought through screens and LLMs (large language models).",
-                "**2. A 20–45 minute phoneless walk unlocks divergent ideation and restores attention.** Half my own paper outlines get untangled somewhere around kilometer two. In four Stanford experiments, **Marily Oppezzo and Daniel Schwartz (2014)** [[ref:oppezzo-2014-walking]] proved that walking boosted creative, divergent thinking for **81% of participants** by an average of **~60%** compared to sitting—and critically, that boost showed a **residual carryover effect** after participants sat back down at their desks. Paired with **Berman, Jonides, & Kaplan (2008)** [[ref:berman-2008-nature]], walking outdoors in green/natural space provides \"soft fascination\" that restores depleted *directed attention* and working-memory capacity.",
-                "**3. Micro-chunking and mental contrasting convert dread into activation.** Under **Bandura's Self-Efficacy Theory (1997)** [[ref:bandura-1997-self-efficacy]] and **Locke & Latham's Goal-Setting Theory (2002)** [[ref:locke-2002-goal-setting]], vague monumental goals (\"finish Discussion\") crush expectancy, whereas concrete proximal sub-goals build immediate mastery. Pairing a 60-second **completion visualization** with realistic obstacle awareness—**Oettingen's mental contrasting** [[ref:oettingen-2001-frt]]—elevates physiological energization rather than inducing passive daydreaming."
+              ordered: [
+                "**Pen-and-paper expressive journaling clears working memory.** Building on **Pennebaker & Beall's (1986)** disclosure paradigm [[ref:pennebaker-1986-disclosure]], **Joanne Frattaroli's (2006)** meta-analysis of **146 randomized studies** [[ref:frattaroli-2006-disclosure]] established that structured expressive writing measurably reduces psychological distress and cognitive intrusion, especially when targeting unresolved stressors. Putting messy thoughts onto physical paper slows your racing mind down to handwriting speed—and serves as healthy rebellion against living every thought through screens and LLMs (large language models).",
+                "**A 20–45 minute phoneless walk unlocks divergent ideation and restores attention.** Half my own paper outlines get untangled somewhere around kilometer two. In four Stanford experiments, **Marily Oppezzo and Daniel Schwartz (2014)** [[ref:oppezzo-2014-walking]] proved that walking boosted creative, divergent thinking for **81% of participants** by an average of **~60%** compared to sitting—and critically, that boost showed a **residual carryover effect** after participants sat back down at their desks. Paired with **Berman, Jonides, & Kaplan (2008)** [[ref:berman-2008-nature]], walking outdoors in green/natural space provides \"soft fascination\" that restores depleted *directed attention* and working-memory capacity.",
+                "**Micro-chunking and mental contrasting convert dread into activation.** Under **Bandura's Self-Efficacy Theory (1997)** [[ref:bandura-1997-self-efficacy]] and **Locke & Latham's Goal-Setting Theory (2002)** [[ref:locke-2002-goal-setting]], vague monumental goals (\"finish Discussion\") crush expectancy, whereas concrete proximal sub-goals build immediate mastery. Pairing a 60-second **completion visualization** with realistic obstacle awareness—**Oettingen's mental contrasting** [[ref:oettingen-2001-frt]]—elevates physiological energization rather than inducing passive daydreaming."
               ]
             },
             {

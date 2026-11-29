@@ -245,9 +245,16 @@
               });
               lines.push("");
             }
+            if (Array.isArray(sec.ordered) && sec.ordered.length > 0) {
+              sec.ordered.forEach(function (item, idx) {
+                lines.push(idx + 1 + ". " + md(item));
+              });
+              lines.push("");
+            }
             if (Array.isArray(sec.steps) && sec.steps.length > 0) {
               sec.steps.forEach(function (st, idx) {
-                lines.push(idx + 1 + ". **" + md(st.title) + "**" + (st.detail ? " — " + md(st.detail) : ""));
+                var parsed = utils.parseProtocolStep(st.title, idx + 1);
+                lines.push(parsed.num + ". **" + md(parsed.title) + "**" + (st.detail ? " — " + md(st.detail) : ""));
               });
               lines.push("");
             }
@@ -463,8 +470,14 @@
             if (Array.isArray(sec.bullets) && sec.bullets.length) {
               html.push("<ul>" + sec.bullets.map(function (b) { return "<li>" + fmt(b) + "</li>"; }).join("") + "</ul>");
             }
+            if (Array.isArray(sec.ordered) && sec.ordered.length) {
+              html.push("<ol>" + sec.ordered.map(function (item) { return "<li>" + fmt(item) + "</li>"; }).join("") + "</ol>");
+            }
             if (Array.isArray(sec.steps) && sec.steps.length) {
-              html.push("<ol>" + sec.steps.map(function (s) { return "<li><strong>" + fmt(s.title) + "</strong>" + (s.detail ? " — " + fmt(s.detail) : "") + "</li>"; }).join("") + "</ol>");
+              html.push("<ol>" + sec.steps.map(function (s, idx) {
+                var parsed = utils.parseProtocolStep(s.title, idx + 1);
+                return "<li><strong>" + fmt(parsed.title) + "</strong>" + (s.detail ? " — " + fmt(s.detail) : "") + "</li>";
+              }).join("") + "</ol>");
             }
             if (sec.callout && sec.callout.text) {
               html.push("<p><strong>" + utils.escapeHtml(sec.callout.label || "Note") + ":</strong> " + fmt(sec.callout.text) + "</p>");

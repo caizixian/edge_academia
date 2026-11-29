@@ -1276,7 +1276,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-index, var(--font-sans));
+  font-family: var(--font-sans-strong, var(--font-sans));
   font-variant-numeric: tabular-nums lining-nums;
   font-size: var(--text-xs, 0.875rem);
   font-weight: 600;

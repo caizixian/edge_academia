@@ -916,7 +916,7 @@ window.PowerTrio.DATA.courses.push({
                 {
                   title: "2. Daily WOOP Morning Ritual (2–5 min, typically ~2 min)",
                   detail:
-                    "Check off yesterday's wish (*Yes / Partially / No*) and capture one takeaway. Then write today's **W**ish (one concrete Power Block target), **O**utcome (best result), internal **O**bstacle (what inside you could derail this today?), and **P**lan (*If [obstacle], then I will [specific micro-action]*). At block end, jot a 30-second Ready-to-Resume line [[ref:leroy-2018-ready-to-resume]]."
+                    "Check off yesterday's wish (*Yes / Partially / No*) and capture one takeaway. Then write today's **Wish** (one concrete Power Block target), **Outcome** (best result), internal **Obstacle** (what inside you could derail this today?), and **Plan** (*If [obstacle], then I will [specific micro-action]*). At block end, jot a 30-second Ready-to-Resume line [[ref:leroy-2018-ready-to-resume]]."
                 },
                 {
                   title: "3. Monthly Prompts (Weeks 4–5, 8–9, 11–12) & Sprint Pods",

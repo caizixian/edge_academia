@@ -40,15 +40,14 @@
   }
 
   function parseProtocolStep(title, fallbackNum) {
+    if (PowerTrio.Utils && typeof PowerTrio.Utils.parseProtocolStep === "function") {
+      return PowerTrio.Utils.parseProtocolStep(title, fallbackNum);
+    }
     var raw = String(title || "").trim();
     var m = raw.match(/^(?:Step\s+)?(\d+)\s*[.):—–-]\s+(.+)$/i);
-    if (m) {
-      return { num: parseInt(m[1], 10), title: m[2].trim() };
-    }
+    if (m) return { num: parseInt(m[1], 10), title: m[2].trim() };
     var mLetter = raw.match(/^Step\s+[A-Z]\s*[.):—–-]\s+(.+)$/i);
-    if (mLetter) {
-      return { num: fallbackNum, title: mLetter[1].trim() };
-    }
+    if (mLetter) return { num: fallbackNum, title: mLetter[1].trim() };
     return { num: fallbackNum, title: raw };
   }
 
@@ -870,7 +869,7 @@
       var parsedWp = parseProtocolStep(st.title, st.step || (idx + 1));
       html.push(
         '<div class="planner-step-card" data-step-num="' + utils.escapeHtml(parsedWp.num) + '">' +
-          '<div class="step-num-badge" aria-hidden="true">' + utils.escapeHtml(parsedWp.num) + "</div>" +
+          '<div class="step-num-badge" aria-hidden="true">' + utils.escapeHtml(parsedWp.num) + ".</div>" +
           "<div>" +
           '<h3 style="font-family:var(--font-serif);font-size:1.18rem;margin-bottom:5px;color:var(--text-strong);">' +
           utils.formatInlineText(parsedWp.title) + "</h3>" +
@@ -1027,6 +1026,14 @@
         html.push("</ul>");
       }
 
+      if (Array.isArray(sec.ordered) && sec.ordered.length > 0) {
+        html.push('<ol class="ped-ordered">');
+        sec.ordered.forEach(function (item) {
+          html.push("<li>" + utils.formatInlineText(item) + "</li>");
+        });
+        html.push("</ol>");
+      }
+
       if (Array.isArray(sec.steps) && sec.steps.length > 0) {
         html.push('<div class="ped-steps">');
         var lastStepNum = 0;
@@ -1036,7 +1043,7 @@
           lastStepNum = stepNum;
           html.push(
             '<div class="ped-step" data-step-num="' + stepNum + '">' +
-              '<span class="ped-step-num' + (stepNum >= 10 ? " is-multi-digit" : "") + '" aria-hidden="true">' + stepNum + "</span>" +
+              '<span class="ped-step-num" aria-hidden="true">' + stepNum + ".</span>" +
               '<div class="ped-step-content"><strong>' + utils.formatInlineText(parsedStep.title) + "</strong>" +
               (st.detail ? '<span class="ped-step-detail">' + utils.formatInlineText(st.detail) + "</span>" : "") +
               "</div></div>"

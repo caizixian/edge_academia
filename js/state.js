@@ -241,9 +241,22 @@
         var ref = refMap[normalizeRefId(slug)];
         return ref && ref.shortCite ? "(" + ref.shortCite + ")" : "(" + slug + ")";
       })
-      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\*\*((?:(?!\*\*).)+?)\*\*/g, "$1")
       .replace(/\*([^*]+)\*/g, "$1")
       .replace(/`([^`]+)`/g, "$1");
+  }
+
+  function parseProtocolStep(title, fallbackNum) {
+    var raw = String(title || "").trim();
+    var m = raw.match(/^(?:Step\s+)?(\d+)\s*[.):—–-]\s+(.+)$/i);
+    if (m) {
+      return { num: parseInt(m[1], 10), title: m[2].trim() };
+    }
+    var mLetter = raw.match(/^Step\s+[A-Z]\s*[.):—–-]\s+(.+)$/i);
+    if (mLetter) {
+      return { num: fallbackNum, title: mLetter[1].trim() };
+    }
+    return { num: fallbackNum, title: raw };
   }
 
   function formatMarkdownCitations(str) {
@@ -641,6 +654,11 @@
               if (textContainsRef(sec.bullets[b], normalized)) { matched = true; break; }
             }
           }
+          if (!matched && Array.isArray(sec.ordered)) {
+            for (var o = 0; o < sec.ordered.length; o++) {
+              if (textContainsRef(sec.ordered[o], normalized)) { matched = true; break; }
+            }
+          }
           if (!matched && Array.isArray(sec.steps)) {
             for (var st = 0; st < sec.steps.length; st++) {
               var stepObj = sec.steps[st];
@@ -737,6 +755,7 @@
     formatInlineText: formatInlineText,
     stripFormatting: stripFormatting,
     formatMarkdownCitations: formatMarkdownCitations,
+    parseProtocolStep: parseProtocolStep,
     getFlatLessons: getFlatLessons,
     findLessonById: findLessonById,
     getOriginalLesson: getOriginalLesson,

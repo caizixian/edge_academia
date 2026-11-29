@@ -696,10 +696,12 @@ window.PowerTrio.DATA.courses.push({
               type: "example",
               paragraphs: [
                 "**Fool's Gold (High Impact, Low Ease):** 'Finish a full manuscript section every day before noon.' Sounds heroic; dies on Day 3.",
-                "**Golden Behaviors (High Impact, High Ease):**",
-                "1. Open the active manuscript and write **50 starter words** before opening email. (Ceiling: keep going for 25–90 minutes if flow hits).",
-                "2. Put phone in backpack or another room before touching the keyboard.",
-                "3. Log **1–3 wins** in **Gains Journal** before shutting the laptop."
+                "**Golden Behaviors (High Impact, High Ease):**"
+              ],
+              ordered: [
+                "Open the active manuscript and write **50 starter words** before opening email. (Ceiling: keep going for 25–90 minutes if flow hits).",
+                "Put phone in backpack or another room before touching the keyboard.",
+                "Log **1–3 wins** in **Gains Journal** before shutting the laptop."
               ]
             },
             {
@@ -1599,17 +1601,17 @@ window.PowerTrio.DATA.courses.push({
               paragraphs: [
                 "Spot which of these ten mistakes you have made before—and keep this list handy whenever you feel tempted to overcomplicate things [[ref:clear-2018-atomic-habits]]:"
               ],
-              bullets: [
-                "**1. Relying on motivation instead of systems.** Waiting to 'feel like it' guarantees binge-and-crash cycles.",
-                "**2. Starting way too big.** Choosing 1,000 words on Day 1 instead of a 50-word floor.",
-                "**3. Changing too many habits at once.** Installing five new routines Monday morning crashes by Wednesday.",
-                "**4. Ignoring prompts and environment.** Leaving your phone on the desk and email open while hoping for focus.",
-                "**5. Missing celebration (living in The Gap).** Finishing 250 words and beating yourself up for not doing 1,000.",
-                "**6. Quitting after one missed day.** Treating a messy Tuesday as total failure instead of invoking Never-Miss-Twice.",
-                "**7. Copying someone else's exact schedule.** Ignoring your own Terrain Survey and chronotype.",
-                "**8. Treating reading/formatting as writing.** Hiding behind Zotero, LaTeX styling, and extra papers instead of generating prose.",
-                "**9. Trying to solo everything in isolation.** Refusing peer accountability, co-writing, or honest support.",
-                "**10. 'Self-sabotage with a PhD.'** Refusing to test a practical tool unless a randomized controlled trial proves it works for 100% of humans, instead of running a 14-day N=1 (single-person) self-experiment."
+              ordered: [
+                "**Relying on motivation instead of systems.** Waiting to 'feel like it' guarantees binge-and-crash cycles.",
+                "**Starting way too big.** Choosing 1,000 words on Day 1 instead of a 50-word floor.",
+                "**Changing too many habits at once.** Installing five new routines Monday morning crashes by Wednesday.",
+                "**Ignoring prompts and environment.** Leaving your phone on the desk and email open while hoping for focus.",
+                "**Missing celebration (living in The Gap).** Finishing 250 words and beating yourself up for not doing 1,000.",
+                "**Quitting after one missed day.** Treating a messy Tuesday as total failure instead of invoking Never-Miss-Twice.",
+                "**Copying someone else's exact schedule.** Ignoring your own Terrain Survey and chronotype.",
+                "**Treating reading/formatting as writing.** Hiding behind Zotero, LaTeX styling, and extra papers instead of generating prose.",
+                "**Trying to solo everything in isolation.** Refusing peer accountability, co-writing, or honest support.",
+                "**'Self-sabotage with a PhD.'** Refusing to test a practical tool unless a randomized controlled trial proves it works for 100% of humans, instead of running a 14-day N=1 (single-person) self-experiment."
               ]
             },
             {

@@ -145,6 +145,7 @@
                   secParts.push(sec.heading || "");
                   if (Array.isArray(sec.paragraphs)) secParts.push(sec.paragraphs.join(" "));
                   if (Array.isArray(sec.bullets)) secParts.push(sec.bullets.join(" "));
+                  if (Array.isArray(sec.ordered)) secParts.push(sec.ordered.join(" "));
                   if (Array.isArray(sec.steps)) {
                     secParts.push(
                       sec.steps
