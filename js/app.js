@@ -869,7 +869,7 @@
       var parsedWp = parseProtocolStep(st.title, st.step || (idx + 1));
       html.push(
         '<div class="planner-step-card" data-step-num="' + utils.escapeHtml(parsedWp.num) + '">' +
-          '<div class="step-num-badge" aria-hidden="true">' + utils.escapeHtml(parsedWp.num) + ".</div>" +
+          '<div class="step-num-badge" aria-hidden="true">' + utils.escapeHtml(parsedWp.num) + "</div>" +
           "<div>" +
           '<h3 style="font-family:var(--font-serif);font-size:1.18rem;margin-bottom:5px;color:var(--text-strong);">' +
           utils.formatInlineText(parsedWp.title) + "</h3>" +
@@ -1043,7 +1043,7 @@
           lastStepNum = stepNum;
           html.push(
             '<div class="ped-step" data-step-num="' + stepNum + '">' +
-              '<span class="ped-step-num" aria-hidden="true">' + stepNum + ".</span>" +
+              '<span class="ped-step-num" aria-hidden="true">' + stepNum + "</span>" +
               '<div class="ped-step-content"><strong>' + utils.formatInlineText(parsedStep.title) + "</strong>" +
               (st.detail ? '<span class="ped-step-detail">' + utils.formatInlineText(st.detail) + "</span>" : "") +
               "</div></div>"

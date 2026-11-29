@@ -10,6 +10,7 @@
   --font-sans: "Concourse 4", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans-strong: "Concourse 6", "Concourse 4", -apple-system, sans-serif;
   --font-sans-caps: "Concourse 4 Caps", "Concourse 4", -apple-system, sans-serif;
+  --font-index: "Concourse Index", "Concourse 6", sans-serif;
   --font-mono: "Triplicate B Code", "Triplicate A Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Unified Butterick Type Scale (14px floor) */
