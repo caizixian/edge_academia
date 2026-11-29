@@ -535,11 +535,11 @@
       }
 
       return `
-        <section class="pt-card pt-stack" id="pa-results-section">
+        <section class="pt-card pt-zone-results pt-stack" id="pa-results-section">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <h2 class="pt-card-title" style="margin:0;">Audit Results · ${esc(formatDateNice(audit.date))}</h2>
-              <div class="pt-small">${esc(audit.label || 'Weekly Time Audit')} · Total tracked: <strong>${m.totalHours}h</strong></div>
+              <div class="pt-small">${esc(audit.label || 'Weekly Time Audit')} · Total tracked: <strong class="pt-num">${m.totalHours}h</strong></div>
             </div>
             <span class="pt-badge ${m.q2Pct >= 40 ? 'pt-badge-success' : 'pt-badge-warning'}">
               ${m.q2Pct >= 40 ? 'Target Met: 40%+ in Q2 (Important, Not Urgent)' : 'Below 40% Target'}
@@ -548,32 +548,32 @@
 
           <div class="pt-pa-hero">
             <div>
-              <div class="pt-small" style="font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Of your work hours this week...</div>
+              <div class="pt-kicker">Of your work hours this week…</div>
               <div class="pt-pa-hero-num">${m.q2Pct.toFixed(1)}%</div>
-              <div class="pt-muted">went to what actually matters (<strong>${m.q2}h</strong> of <strong>${m.totalHours}h</strong> in Q2: Important, Not Urgent).</div>
+              <div class="pt-pa-hero-context">went to what actually matters (<strong class="pt-num">${m.q2}h</strong> of <strong class="pt-num">${m.totalHours}h</strong> in Q2: Important, Not Urgent).</div>
             </div>
-            <div style="max-width:300px;" class="pt-small">
-              Top academic performers protect <strong>40%+</strong> of their week in Q2 (Important, Not Urgent) before urgency swallows their schedule.
+            <div class="pt-pa-hero-note">
+              Top academic performers protect <strong class="pt-num">40%+</strong> of their week in Q2 (Important, Not Urgent) before urgency swallows their schedule.
             </div>
           </div>
 
           <div>
             ${renderBarHtml(m)}
-            <div class="pt-pa-legend" style="margin-top:8px;">
-              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#dc2626"></span>Q1 (Urgent &amp; Important): ${m.q1}h (${m.q1Pct.toFixed(1)}%)</span>
-              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#16a34a"></span>Q2 (Important, Not Urgent): ${m.q2}h (${m.q2Pct.toFixed(1)}%)</span>
-              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#d97706"></span>Q3 (Urgent, Not Important): ${m.q3}h (${m.q3Pct.toFixed(1)}%)</span>
-              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#4b5563"></span>Q4 (Not Urgent, Not Important): ${m.q4}h (${m.q4Pct.toFixed(1)}%)</span>
+            <div class="pt-pa-legend" style="margin-top:10px;">
+              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#dc2626"></span>Q1 (Urgent &amp; Important): <span class="pt-num">${m.q1}h (${m.q1Pct.toFixed(1)}%)</span></span>
+              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#16a34a"></span>Q2 (Important, Not Urgent): <span class="pt-num">${m.q2}h (${m.q2Pct.toFixed(1)}%)</span></span>
+              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#d97706"></span>Q3 (Urgent, Not Important): <span class="pt-num">${m.q3}h (${m.q3Pct.toFixed(1)}%)</span></span>
+              <span class="pt-pa-legend-item"><span class="pt-pa-swatch" style="background:#4b5563"></span>Q4 (Not Urgent, Not Important): <span class="pt-num">${m.q4}h (${m.q4Pct.toFixed(1)}%)</span></span>
             </div>
           </div>
 
           ${m.reclaimed > 0 ? `
             <div class="pt-reality-check">
-              <div style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">The Reality Check (25% Reclaim)</div>
-              <p style="margin:0;">
-                If you moved just <strong>${m.reclaimed}h</strong> (25% of Q3: Urgent, Not Important + Q4: Not Urgent, Not Important) into Q2 (Important, Not Urgent), your deep work would go from
-                <strong>${m.q2}h</strong> to <strong>${m.newQ2}h</strong> per week.
-                That's <strong>${m.yearlyExtra} extra hours</strong> of meaningful work per year.
+              <div class="pt-reality-check-head">The Reality Check · 25% Reclaim</div>
+              <p>
+                If you moved just <strong class="pt-num">${m.reclaimed}h</strong> (25% of Q3: Urgent, Not Important + Q4: Not Urgent, Not Important) into Q2 (Important, Not Urgent), your deep work would go from
+                <strong class="pt-num">${m.q2}h</strong> to <strong class="pt-num">${m.newQ2}h</strong> per week.
+                That's <strong class="pt-num">${m.yearlyExtra} extra hours</strong> of meaningful work per year.
               </p>
             </div>
           ` : ''}
@@ -590,7 +590,7 @@
                     <span class="pt-mono pt-small"><strong>${qH}h</strong> (${qP.toFixed(1)}%)</span>
                   </div>
                   ${qData.text ? `<p class="pt-small" style="margin:6px 0;">${esc(qData.text)}</p>` : '<p class="pt-small" style="margin:6px 0;font-style:italic;">No tasks logged.</p>'}
-                  <p style="margin:6px 0 0;font-size:0.84rem;color:var(--text-strong);">${esc(q.insight)}</p>
+                  <p class="pt-pa-insight">${esc(q.insight)}</p>
                 </div>`;
             }).join('')}
           </div>
@@ -603,8 +603,8 @@
       const count = populatedCount(state.draft);
       const selectedAudit = state.history.find((h) => h.id === state.selectedAuditId) || state.history[0] || null;
       const historyHtml = state.history.length ? `
-        <section class="pt-card pt-stack">
-          <h2 class="pt-card-title" style="margin:0;">Saved Audit History (${state.history.length})</h2>
+        <section class="pt-card pt-zone-results pt-stack">
+          <h2 class="pt-card-title" style="margin:0;">Saved Audit History (<span class="pt-num">${state.history.length}</span>)</h2>
           <div class="pt-stack" style="gap:8px;">
             ${state.history.map((h) => {
               const hm = paComputeMetrics(h);
@@ -613,7 +613,7 @@
                 <div class="pt-pa-history-row" style="${isSel ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
                   <div>
                     <strong>${esc(formatDateNice(h.date))}</strong> · ${esc(h.label || 'Weekly Audit')}
-                    <div class="pt-small">Total: ${hm.totalHours}h · Q2 (Important, Not Urgent): <strong>${hm.q2Pct.toFixed(1)}%</strong> (${hm.q2}h) · Reclaimable: +${hm.reclaimed}h/wk</div>
+                    <div class="pt-small">Total: <span class="pt-num">${hm.totalHours}h</span> · Q2 (Important, Not Urgent): <strong class="pt-num">${hm.q2Pct.toFixed(1)}%</strong> (<span class="pt-num">${hm.q2}h</span>) · Reclaimable: <span class="pt-num">+${hm.reclaimed}h/wk</span></div>
                   </div>
                   <div class="pt-btn-row">
                     <button type="button" class="pt-btn pt-btn-sm" data-pa-view="${esc(h.id)}">${isSel ? 'Viewing' : 'View'}</button>
@@ -626,7 +626,7 @@
         </section>` : '';
 
       bodyEl.innerHTML = `
-        <section class="pt-card pt-stack">
+        <section class="pt-card pt-zone-input pt-stack">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <h2 class="pt-card-title" style="margin:0;">Map Last Week Across the 4 Quadrants</h2>
@@ -638,16 +638,16 @@
           <div class="pt-pa-matrix-wrap">
             <div class="pt-pa-col-headers">
               <div></div>
-              <div>URGENT</div>
-              <div>NOT URGENT</div>
+              <div>Urgent</div>
+              <div>Not Urgent</div>
             </div>
             <div class="pt-pa-row">
-              <div class="pt-pa-row-label">IMPORTANT</div>
+              <div class="pt-pa-row-label">Important</div>
               ${quadCardHtml(PA_QUADRANTS[0])}
               ${quadCardHtml(PA_QUADRANTS[1])}
             </div>
             <div class="pt-pa-row">
-              <div class="pt-pa-row-label">NOT IMPORTANT</div>
+              <div class="pt-pa-row-label">Not Important</div>
               ${quadCardHtml(PA_QUADRANTS[2])}
               ${quadCardHtml(PA_QUADRANTS[3])}
             </div>
@@ -925,12 +925,12 @@
         }
 
         return `
-          <section class="pt-card pt-stack">
+          <section class="pt-card pt-zone-results pt-stack">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
               <div>
                 <div class="pt-badge pt-badge-accent">Active 12-Week Sprint · Week ${stats.currentWeek}/12 · Month ${stats.currentMonth}/3</div>
                 <h2 class="pt-card-title" style="margin-top:8px;">${esc(active.goal)}</h2>
-                <div class="pt-small">${esc(formatDateNice(active.startDate))} &rarr; ${esc(formatDateNice(active.endDate))} (84 days · Day ${Math.min(84, stats.elapsed)} of 84)</div>
+                <div class="pt-small">${esc(formatDateNice(active.startDate))} &rarr; ${esc(formatDateNice(active.endDate))} (<span class="pt-num">84</span> days · Day <span class="pt-num">${Math.min(84, stats.elapsed)}</span> of <span class="pt-num">84</span>)</div>
               </div>
               <div class="pt-btn-row">
                 <button type="button" class="pt-btn pt-btn-sm" id="lp-edit-sprint">Edit Goal</button>
@@ -1152,8 +1152,8 @@
             </div>
           </div>
 
-          <div class="pt-card-subtle pt-stack" style="gap:10px;">
-            <strong>Step 1 · Weekly Reflection</strong>
+          <div class="pt-lp-step-section">
+            <div class="pt-lp-step-title">Step 1 · Weekly Reflection</div>
             <div class="pt-field">
               <label class="pt-label">Did you achieve last week's milestone?</label>
               <div class="pt-btn-row">
@@ -1176,25 +1176,25 @@
             </div>
           </div>
 
-          <div class="pt-card-subtle pt-stack" style="gap:10px;">
-            <strong>Step 2 · Weekly Milestone (Required)</strong>
+          <div class="pt-lp-step-section">
+            <div class="pt-lp-step-title">Step 2 · Weekly Milestone (Required)</div>
             <div class="pt-field">
               <label class="pt-label" for="lp-wk-milestone">What specific progress will you make this week?</label>
               <input id="lp-wk-milestone" type="text" class="pt-input" value="${esc(wd.milestone)}" placeholder="e.g., Complete full draft of Results section + 2 figures" />
             </div>
           </div>
 
-          <div class="pt-card-subtle pt-stack" style="gap:10px;">
-            <strong>Step 3 · Visualize Success (Required)</strong>
+          <div class="pt-lp-step-section">
+            <div class="pt-lp-step-title">Step 3 · Visualize Success (Required)</div>
             <div class="pt-field">
               <label class="pt-label" for="lp-wk-visualize">Close your eyes. Imagine achieving this milestone on Friday. How will it feel?</label>
               <textarea id="lp-wk-visualize" class="pt-textarea" placeholder="Relief, momentum, entering the weekend without lingering guilt...">${esc(wd.visualize)}</textarea>
             </div>
           </div>
 
-          <div class="pt-card-subtle pt-stack" style="gap:10px;">
+          <div class="pt-lp-step-section">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>Steps 4 &amp; 5 · Barriers &amp; 1-to-1 IF–THEN Plans (1–5)</strong>
+              <div class="pt-lp-step-title">Steps 4 &amp; 5 · Barriers &amp; 1-to-1 IF–THEN Plans (1–5)</div>
               ${wd.barriers.length < 5 ? '<button type="button" class="pt-btn pt-btn-sm" id="lp-add-barrier">+ Add Barrier</button>' : ''}
             </div>
             <p class="pt-small">Focus on internal obstacles (avoidance, email checking, perfectionism) and pair each with an automatic IF–THEN plan.</p>
@@ -1226,12 +1226,12 @@
         </section>
 
         ${latestPlan ? `
-          <section class="pt-card pt-stack">
+          <section class="pt-card pt-zone-results pt-stack">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <h3 class="pt-card-title" style="margin:0;">Latest Saved Weekly Strategy (${esc(formatDateNice(latestPlan.date))})</h3>
               <span class="pt-badge pt-badge-success">Week ${latestPlan.weekNum || 1}</span>
             </div>
-            <div><strong>Milestone:</strong> ${esc(latestPlan.milestone)}</div>
+            <div class="pt-serif-prose"><strong>Milestone:</strong> ${esc(latestPlan.milestone)}</div>
             <div class="pt-small"><strong>Visualization:</strong> ${esc(latestPlan.visualize)}</div>
             <div class="pt-stack" style="gap:6px;">
               ${latestPlan.ifThenPlans.map((p) => `
@@ -1247,17 +1247,17 @@
       return `
         <section class="pt-woop-export-card pt-stack" style="gap:10px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <strong>Daily WOOP Summary Card · ${esc(formatDateNice(dd.date))}</strong>
+            <strong class="pt-kicker" style="color:var(--accent);">Daily WOOP Summary Card · ${esc(formatDateNice(dd.date))}</strong>
             <div class="pt-btn-row">
               <button type="button" class="pt-btn pt-btn-sm" id="lp-copy-woop">Copy Card</button>
               <button type="button" class="pt-btn pt-btn-sm" id="lp-dl-woop-md">Download .md</button>
               <button type="button" class="pt-btn pt-btn-sm" id="lp-dl-woop-svg">Download Card (.svg)</button>
             </div>
           </div>
-          <div><strong>W (Wish):</strong> ${esc(dd.wish)}</div>
-          <div><strong>O (Outcome):</strong> ${esc(dd.outcome || '—')}</div>
-          <div><strong>O (Obstacle):</strong> ${esc(dd.obstacle || '—')}</div>
-          <div><strong>P (Plan):</strong> IF ${esc(dd.planIf || dd.obstacle || '...')} &rarr; THEN I will ${esc(dd.planThen || '...')}</div>
+          <div class="pt-woop-export-line"><span class="pt-kicker">W (Wish):</span> ${esc(dd.wish)}</div>
+          <div class="pt-woop-export-line"><span class="pt-kicker">O (Outcome):</span> ${esc(dd.outcome || '—')}</div>
+          <div class="pt-woop-export-line"><span class="pt-kicker">O (Obstacle):</span> ${esc(dd.obstacle || '—')}</div>
+          <div class="pt-woop-export-line"><span class="pt-kicker">P (Plan):</span> IF ${esc(dd.planIf || dd.obstacle || '...')} &rarr; THEN I will ${esc(dd.planThen || '...')}</div>
           <textarea id="lp-woop-copy-src" class="sr-only" readonly>${esc(exportSummary)}</textarea>
         </section>`;
     }
@@ -2138,9 +2138,9 @@
   }
 
   function buildRadarSvg(primaryScores, secondaryScores, labels) {
-    const cx = 260;
-    const cy = 185;
-    const maxR = 116;
+    const cx = 280;
+    const cy = 192;
+    const maxR = 118;
     const keys = FR_FACTORS.map((f) => f.key);
     const angleFor = (i) => (-Math.PI / 2) + (i * 2 * Math.PI / 5);
     const pt = (i, val) => {
@@ -2152,17 +2152,17 @@
     const rings = [2, 4, 6].map((lvl) => {
       const pts = keys.map((_, i) => pt(i, lvl).map((n) => n.toFixed(1)).join(',')).join(' ');
       const [lx, ly] = pt(0, lvl);
-      return `<polygon points="${pts}" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="${lvl === 6 ? '' : '3 3'}" opacity="0.7" />
-              <text x="${(lx + 4).toFixed(1)}" y="${(ly + 11).toFixed(1)}" fill="var(--text-faint)" font-size="10" font-family="var(--font-mono)">${lvl}</text>`;
+      return `<polygon points="${pts}" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="${lvl === 6 ? '' : '3 3'}" opacity="0.65" />
+              <text x="${(lx + 5).toFixed(1)}" y="${(ly + 11).toFixed(1)}" fill="var(--text-muted)" font-size="12" font-family="var(--font-sans)" style="font-variant-numeric:tabular-nums lining-nums;">${lvl}</text>`;
     }).join('');
 
     const axes = keys.map((k, i) => {
       const [x2, y2] = pt(i, 6);
-      const [tx, ty] = pt(i, 7.15);
+      const [tx, ty] = pt(i, 7.25);
       const anchor = Math.abs(tx - cx) < 12 ? 'middle' : tx > cx ? 'start' : 'end';
       const f = FR_FACTORS[i];
-      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" opacity="0.65" />
-              <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="var(--text-strong)" font-size="12" font-weight="700">${esc(f.name)} (${primaryScores[k].toFixed(1)})</text>`;
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" opacity="0.6" />
+              <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="var(--text-strong)" font-size="14" font-weight="600" font-family="var(--font-sans-strong, var(--font-sans))">${esc(f.name)} <tspan font-family="var(--font-sans)" font-size="13" fill="var(--text)" style="font-variant-numeric:tabular-nums lining-nums;">(${primaryScores[k].toFixed(1)})</tspan></text>`;
     }).join('');
 
     const secPts = secondaryScores ? keys.map((k, i) => pt(i, secondaryScores[k]).map((n) => n.toFixed(1)).join(',')).join(' ') : '';
@@ -2173,20 +2173,20 @@
       return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>${FR_FACTORS[i].name}: ${primaryScores[k].toFixed(1)} / 6.0</title></circle>`;
     }).join('');
 
-    const legendX = secondaryScores ? 145 : 220;
+    const legendX = secondaryScores ? 165 : 240;
     return `
-      <svg class="pt-fr-radar-svg" viewBox="0 0 520 370" role="img" aria-label="5-axis Focus Radar chart">
+      <svg class="pt-fr-radar-svg" viewBox="0 0 560 390" role="img" aria-label="5-axis Focus Radar chart">
         ${rings}
         ${axes}
         ${secondaryScores ? `<polygon points="${secPts}" fill="color-mix(in oklch, var(--warning) 14%, transparent)" stroke="var(--warning)" stroke-width="2" stroke-dasharray="5 4" />` : ''}
         <polygon points="${priPts}" fill="color-mix(in oklch, var(--accent) 22%, transparent)" stroke="var(--accent)" stroke-width="2.5" />
         ${dots}
-        <g transform="translate(${legendX}, 344)">
+        <g transform="translate(${legendX}, 362)">
           <rect x="0" y="0" width="12" height="12" rx="2" fill="var(--accent)" />
-          <text x="18" y="10" fill="var(--text-muted)" font-size="11" font-weight="600">${esc(labels.primary)}</text>
+          <text x="18" y="10" fill="var(--text)" font-size="13" font-weight="600" font-family="var(--font-sans)">${esc(labels.primary)}</text>
           ${secondaryScores ? `
             <rect x="135" y="0" width="12" height="12" rx="2" fill="var(--warning)" />
-            <text x="153" y="10" fill="var(--text-muted)" font-size="11" font-weight="600">${esc(labels.secondary)}</text>` : ''}
+            <text x="153" y="10" fill="var(--text)" font-size="13" font-weight="600" font-family="var(--font-sans)">${esc(labels.secondary)}</text>` : ''}
         </g>
       </svg>`;
   }
@@ -2232,9 +2232,9 @@
           </div>
           ${FR_FACTORS.map((f) => `
             <div class="pt-fr-factor-block">
-              <div>
+              <div class="pt-fr-factor-head">
                 <h3 class="pt-card-title" style="margin:0;">${esc(f.name)}</h3>
-                <p class="pt-small">${esc(f.desc)}</p>
+                <p class="pt-small" style="margin:3px 0 0;">${esc(f.desc)}</p>
               </div>
               ${f.questions.map((q) => {
                 const v = Number(state.answers[q.id]) || 5;
@@ -2281,11 +2281,11 @@
       const leakBand = frFactorBand(leakScore);
 
       return `
-        <section class="pt-card pt-stack">
+        <section class="pt-card pt-zone-results pt-stack" id="fr-results-section">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <h2 class="pt-card-title" style="margin:0;">Focus Radar Diagnosis · ${esc(formatDateNice(current.date))}</h2>
-              <p class="pt-small">Raw score: ${current.rawTotal} / 30 · Academic Focus Score: ${current.focusScore} / 100</p>
+              <p class="pt-small">Raw score: <span class="pt-num">${current.rawTotal} / 30</span> · Academic Focus Score: <span class="pt-num">${current.focusScore} / 100</span></p>
             </div>
             <div class="pt-btn-row">
               ${state.assessments.length > 1 ? `
@@ -2298,23 +2298,23 @@
           </div>
 
           <div class="pt-fr-results-top">
-            <div>
+            <div class="pt-fr-radar-wrap">
               ${buildRadarSvg(current.factors, prev ? prev.factors : null, { primary: 'Current', secondary: 'Previous' })}
             </div>
             <div class="pt-stack">
               <div class="pt-card-subtle">
-                <div class="pt-small" style="text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">Academic Focus Score</div>
-                <div style="display:flex;align-items:baseline;gap:10px;margin:6px 0;">
+                <div class="pt-kicker">Academic Focus Score</div>
+                <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 10px;">
                   <span class="pt-fr-score-badge">${current.focusScore}</span>
-                  <span class="pt-muted">/ 100 &nbsp;(${current.rawTotal} / 30)</span>
+                  <span class="pt-muted pt-mono pt-num">/ 100 &nbsp;(${current.rawTotal} / 30)</span>
                 </div>
                 <span class="pt-badge ${band.badge}">${esc(band.title)}</span>
-                <p class="pt-small" style="margin-top:8px;">${esc(band.desc)}</p>
+                <p class="pt-serif-prose pt-small" style="margin-top:10px;color:var(--text);">${esc(band.desc)}</p>
               </div>
 
               <div class="pt-alert pt-alert-warning">
-                <strong>Biggest Focus Leak: ${esc(leakFactor.name)} (${leakScore.toFixed(1)} / 6.0)</strong>
-                <p class="pt-small" style="margin:4px 0 8px;">${esc(FR_TAGLINES[leakFactor.key][leakBand.key] || 'Focus on raising this lowest-scoring factor first for the biggest focus payoff.')}</p>
+                <strong>Biggest Focus Leak: ${esc(leakFactor.name)} (<span class="pt-num">${leakScore.toFixed(1)} / 6.0</span>)</strong>
+                <p class="pt-serif-prose pt-small" style="margin:5px 0 10px;color:var(--text);">${esc(FR_TAGLINES[leakFactor.key][leakBand.key] || 'Focus on raising this lowest-scoring factor first for the biggest focus payoff.')}</p>
                 <button type="button" class="pt-btn pt-btn-sm pt-btn-primary" data-fr-lesson="${esc(leakFactor.lessonId)}">
                   Open ${esc(frLessonLabel(leakFactor))} &rarr;
                 </button>
@@ -2332,25 +2332,25 @@
             const prevSc = prev ? prev.factors[f.key] : null;
             const delta = prevSc !== null ? Math.round((sc - prevSc) * 10) / 10 : null;
             return `
-              <div class="pt-card pt-stack" style="gap:10px;">
+              <div class="pt-card pt-fr-factor-card">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                   <div>
                     <h3 class="pt-card-title" style="margin:0;">${esc(f.name)}</h3>
-                    <div class="pt-mono" style="font-size:1.15rem;font-weight:700;margin-top:2px;">
-                      ${sc.toFixed(1)} <span class="pt-small">/ 6.0</span>
-                      ${delta !== null ? `<span class="pt-badge ${delta >= 0 ? 'pt-badge-success' : 'pt-badge-danger'}" style="margin-left:6px;">${delta >= 0 ? '+' : ''}${delta.toFixed(1)}</span>` : ''}
+                    <div class="pt-fr-factor-score">
+                      ${sc.toFixed(1)} <span class="pt-small pt-mono">/ 6.0</span>
+                      ${delta !== null ? `<span class="pt-badge pt-badge-mono ${delta >= 0 ? 'pt-badge-success' : 'pt-badge-danger'}" style="margin-left:6px;">${delta >= 0 ? '+' : ''}${delta.toFixed(1)}</span>` : ''}
                     </div>
                   </div>
                   <span class="pt-badge ${fb.badge}">${esc(fb.label)}</span>
                 </div>
 
-                ${tag ? `<p class="pt-small" style="font-style:italic;border-left:2px solid var(--border-strong);padding-left:10px;">${esc(tag)}</p>` : ''}
+                ${tag ? `<p class="pt-fr-tagline">${esc(tag)}</p>` : ''}
 
-                <div class="pt-card-subtle">
-                  <strong style="font-size:0.84rem;">One thing to try:</strong>
-                  <p style="margin:4px 0 0;font-size:0.87rem;">${esc(wins[0] || '')}</p>
+                <div class="pt-fr-quickwin-box">
+                  <div class="pt-kicker" style="color:var(--text-strong);">One thing to try</div>
+                  <p>${esc(wins[0] || '')}</p>
                   ${wins.length > 1 ? `
-                    <details style="margin-top:8px;">
+                    <details style="margin-top:9px;">
                       <summary class="pt-small" style="cursor:pointer;font-weight:600;">All ${wins.length} Quick Wins for ${esc(f.name)} (${esc(fb.label)})</summary>
                       <ul class="pt-fr-quickwins-list">
                         ${wins.map((w) => `<li>${esc(w)}</li>`).join('')}
@@ -2358,7 +2358,7 @@
                     </details>` : ''}
                 </div>
 
-                <div>
+                <div class="pt-fr-lesson-cta">
                   <button type="button" class="pt-btn pt-btn-sm" data-fr-lesson="${esc(f.lessonId)}">
                     Go to ${esc(frLessonLabel(f))} &rarr;
                   </button>
@@ -2378,13 +2378,13 @@
       });
 
       return `
-        <section class="pt-card pt-stack">
+        <section class="pt-card pt-stack" id="fr-self-panel">
           <div>
             <h2 class="pt-card-title" style="margin:0;">Self-Assessment Mode (Current vs. Target)</h2>
             <p class="pt-small">For alumni &amp; rapid check-ins: rate Current vs. Target (1: Struggling — 10: Thriving) across the 5 factors.</p>
           </div>
           <div class="pt-fr-results-top">
-            <div id="fr-self-radar-box">
+            <div id="fr-self-radar-box" class="pt-fr-radar-wrap">
               ${buildRadarSvg(curScores, tgtScores, { primary: 'Current', secondary: 'Target' })}
             </div>
             <div class="pt-stack" style="gap:10px;">
@@ -2400,11 +2400,11 @@
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                       <div>
-                        <div class="pt-small">Current: <strong id="fr-self-c-val-${esc(f.key)}">${c}/10 (${frNormSelf(c).toFixed(1)}/6)</strong></div>
+                        <div class="pt-small">Current: <strong class="pt-mono pt-num" id="fr-self-c-val-${esc(f.key)}">${c}/10 (${frNormSelf(c).toFixed(1)}/6)</strong></div>
                         <input type="range" min="1" max="10" step="1" class="pt-slider" data-fr-self-c="${esc(f.key)}" value="${c}" />
                       </div>
                       <div>
-                        <div class="pt-small">Target: <strong id="fr-self-t-val-${esc(f.key)}">${t}/10 (${frNormSelf(t).toFixed(1)}/6)</strong></div>
+                        <div class="pt-small">Target: <strong class="pt-mono pt-num" id="fr-self-t-val-${esc(f.key)}">${t}/10 (${frNormSelf(t).toFixed(1)}/6)</strong></div>
                         <input type="range" min="1" max="10" step="1" class="pt-slider" data-fr-self-t="${esc(f.key)}" value="${t}" />
                       </div>
                     </div>
@@ -2716,7 +2716,7 @@
                   <div class="pt-grid-2" style="margin-top:10px;">
                     <div>
                       <strong class="pt-small">Today's Magic</strong>
-                      <ol style="margin:4px 0 0;padding-left:18px;font-size:0.86rem;">
+                      <ol style="margin:4px 0 0;padding-left:18px;">
                         <li>${esc(e.today_win_1)}</li>
                         <li>${esc(e.today_win_2)}</li>
                         <li>${esc(e.today_win_3)}</li>
@@ -2724,7 +2724,7 @@
                     </div>
                     <div>
                       <strong class="pt-small">Tomorrow's Victory</strong>
-                      <ol style="margin:4px 0 0;padding-left:18px;font-size:0.86rem;">
+                      <ol style="margin:4px 0 0;padding-left:18px;">
                         <li>${esc(e.tomorrow_win_1)}</li>
                         <li>${esc(e.tomorrow_win_2)}</li>
                         <li>${esc(e.tomorrow_win_3)}</li>
@@ -2771,8 +2771,8 @@
               <p class="pt-small" style="margin-top:6px;">Based on <em>"The Gap and The Gain"</em> by Dan Sullivan &amp; Dr. Benjamin Hardy.</p>
             </div>
             <div class="pt-btn-row">
-              <span class="pt-badge pt-badge-success">&#128293; ${streak}-day streak</span>
-              <span class="pt-badge pt-badge-neutral">${totalEntries} ${totalEntries === 1 ? 'entry' : 'entries'} (${totalEntries * 3} wins logged · ${totalEntries * 3} planned)</span>
+              <span class="pt-badge pt-badge-mono pt-badge-success">&#128293; ${streak}-day streak</span>
+              <span class="pt-badge pt-badge-mono pt-badge-neutral">${totalEntries} ${totalEntries === 1 ? 'entry' : 'entries'} (${totalEntries * 3} wins logged · ${totalEntries * 3} planned)</span>
             </div>
           </div>
 
@@ -2805,7 +2805,7 @@
           </div>
         </section>
 
-        <section class="pt-card pt-stack">
+        <section class="pt-card pt-zone-results pt-stack">
           <h2 class="pt-card-title" style="margin:0;">Monthly Gains History</h2>
           ${historyHtml}
         </section>
@@ -2985,24 +2985,24 @@
         <div class="pt-mf-stage">
           <div class="pt-mf-card-3d ${flipped ? 'is-flipped' : ''}" id="mf-flip-card" role="button" tabindex="0" aria-label="Flip flashcard (Space or Click)">
             <div class="pt-mf-face pt-mf-front">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="pt-mf-card-head">
                 <span class="pt-badge pt-badge-warning">Old Thought / Trap</span>
                 <span class="pt-small pt-mono">${index + 1} / ${total}</span>
               </div>
-              <div class="pt-mf-prompt-text">${esc(card.front)}</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="pt-small">${esc(card.category)} · ${esc(card.source)}</span>
-                <span class="pt-small" style="font-weight:700;">Click or press Space to reveal reframe &rarr;</span>
+              <div class="pt-mf-prompt-text pt-mf-prompt-front">${esc(card.front)}</div>
+              <div class="pt-mf-card-foot">
+                <span class="pt-kicker">${esc(card.category)} · ${esc(card.source)}</span>
+                <span class="pt-small" style="font-weight:600;">Click or press Space to reveal reframe &rarr;</span>
               </div>
             </div>
             <div class="pt-mf-face pt-mf-back">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="pt-mf-card-head">
                 <span class="pt-badge pt-badge-success">Evidence-Based Reframe</span>
                 <span class="pt-small pt-mono" id="mf-rev-count">${esc(card.category)}${showCount ? ` · Reviewed ${m.timesReviewed}` : ''}</span>
               </div>
-              <div class="pt-mf-prompt-text">${esc(card.back)}</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                <span class="pt-small">${(card.tags || []).map((t) => `#${esc(t)}`).join(' ')}</span>
+              <div class="pt-mf-prompt-text pt-mf-prompt-back">${esc(card.back)}</div>
+              <div class="pt-mf-card-foot">
+                <span class="pt-small pt-mono">${(card.tags || []).map((t) => `#${esc(t)}`).join(' ')}</span>
                 <span class="pt-small">Click or Space to flip back</span>
               </div>
             </div>
@@ -3048,7 +3048,7 @@
 
           ${renderCardStage(card, idx, orderIds.length, state.isFlipped, true)}
 
-          <div class="pt-btn-row" style="justify-content:center;">
+          <div class="pt-btn-row pt-mf-controls">
             <button type="button" class="pt-btn" id="mf-prev-btn">&larr; Previous</button>
             <button type="button" class="pt-btn pt-btn-primary" id="mf-flip-btn">${state.isFlipped ? 'Show Front' : 'Reveal Reframe (Space)'}</button>
             <button type="button" class="pt-btn" id="mf-next-btn">Next &rarr;</button>
@@ -3137,7 +3137,7 @@
 
           ${renderCardStage(card, s.index, s.queue.length, state.isFlipped, true)}
 
-          <div class="pt-btn-row" style="justify-content:center;">
+          <div class="pt-btn-row pt-mf-controls">
             <button type="button" class="pt-btn" id="mf-sess-prev" ${s.index === 0 ? 'disabled' : ''}>&larr; Previous</button>
             <button type="button" class="pt-btn pt-btn-primary" id="mf-flip-btn">${state.isFlipped ? 'Flip Back' : 'Reveal Reframe (Space)'}</button>
             <button type="button" class="pt-btn pt-btn-success" id="mf-sess-next">
@@ -3176,9 +3176,9 @@
       return `
         <section class="pt-card pt-stack">
           <div class="pt-grid-3">
-            <div class="pt-card-subtle"><div class="pt-small">Active Cards</div><strong style="font-size:1.25rem;">${activeCount}</strong></div>
-            <div class="pt-card-subtle"><div class="pt-small">Personal Cards</div><strong style="font-size:1.25rem;">${personalCount}</strong></div>
-            <div class="pt-card-subtle"><div class="pt-small">Total Reviews · Archived</div><strong style="font-size:1.25rem;">${totalReviews} · ${archivedCount}</strong></div>
+            <div class="pt-card-subtle"><div class="pt-kicker">Active Cards</div><strong class="pt-mono pt-num" style="font-size:1.25rem;">${activeCount}</strong></div>
+            <div class="pt-card-subtle"><div class="pt-kicker">Personal Cards</div><strong class="pt-mono pt-num" style="font-size:1.25rem;">${personalCount}</strong></div>
+            <div class="pt-card-subtle"><div class="pt-kicker">Total Reviews · Archived</div><strong class="pt-mono pt-num" style="font-size:1.25rem;">${totalReviews} · ${archivedCount}</strong></div>
           </div>
 
           <div class="pt-card-subtle pt-stack" style="gap:10px;">
@@ -3239,8 +3239,8 @@
                       <button type="button" class="pt-btn pt-btn-sm" data-mf-arch="${esc(c.id)}">${m.archived ? 'Unarchive' : 'Archive'}</button>
                     </div>
                   </div>
-                  <div><strong>Front:</strong> ${esc(c.front)}</div>
-                  <div class="pt-small"><strong>Reframe:</strong> ${esc(c.back)}</div>
+                  <div class="pt-mf-deck-front"><span class="pt-kicker">Front:</span> ${esc(c.front)}</div>
+                  <div class="pt-mf-deck-back"><span class="pt-kicker">Reframe:</span> ${esc(c.back)}</div>
                 </div>`;
             }).join('')}
           </div>
@@ -3637,9 +3637,9 @@
         stepHtml = `
           <div class="pt-stack">
             <div class="pt-grid-3">
-              <div class="pt-card-subtle"><strong>62%</strong><div class="pt-small">pooled prevalence across 30 studies (Salari et al., 2025; ~70% widely cited lifetime estimate, Sakulku &amp; Alexander, 2011)</div></div>
-              <div class="pt-card-subtle"><strong>9%–82%</strong><div class="pt-small">prevalence range across 62 studies, clustering high in trainees (Bravata et al., 2020; up to 73% in Neufeld et al., 2023)</div></div>
-              <div class="pt-card-subtle"><strong>5 Minutes</strong><div class="pt-small">structured evidence audit + Both/And reframe</div></div>
+              <div class="pt-card-subtle"><strong class="pt-irp-stat-num">62%</strong><div class="pt-small">pooled prevalence across 30 studies (Salari et al., 2025; ~70% widely cited lifetime estimate, Sakulku &amp; Alexander, 2011)</div></div>
+              <div class="pt-card-subtle"><strong class="pt-irp-stat-num">9%–82%</strong><div class="pt-small">prevalence range across 62 studies, clustering high in trainees (Bravata et al., 2020; up to 73% in Neufeld et al., 2023)</div></div>
+              <div class="pt-card-subtle"><strong class="pt-irp-stat-num">5 Minutes</strong><div class="pt-small">structured evidence audit + Both/And reframe</div></div>
             </div>
             <details class="pt-card-subtle pt-irp-why">
               <summary>Why This Protocol Works (3 Evidence-Based Mechanisms)</summary>
@@ -3660,9 +3660,9 @@
             </details>
             <div class="pt-breath-stage">
               <div class="pt-breath-circle"><span id="irp-breath-label">Inhale (4s)</span></div>
-              <p class="pt-muted" style="text-align:center;max-width:44ch;">Take one slow breath. 4 seconds in, 4 seconds out. Interrupt the spiral before answering it.</p>
+              <p class="pt-irp-guidance" style="text-align:center;max-width:46ch;">Take one slow breath. 4 seconds in, 4 seconds out. Interrupt the spiral before answering it.</p>
               <div class="pt-btn-row">
-                <button type="button" class="pt-btn pt-btn-primary" id="irp-ready-btn" disabled>I'm Ready (<span id="irp-countdown">12</span>s)</button>
+                <button type="button" class="pt-btn pt-btn-primary" id="irp-ready-btn" disabled>I'm Ready (<span id="irp-countdown" class="pt-mono pt-num">12</span>s)</button>
                 <button type="button" class="pt-btn pt-btn-ghost" id="irp-skip-btn">Skip Timer &amp; Begin &rarr;</button>
               </div>
             </div>
@@ -3672,7 +3672,7 @@
           <div class="pt-stack">
             <div>
               <h2 class="pt-card-title">Step 1: Spot the Imposter Thought (1 Min)</h2>
-              <p class="pt-muted">Externalize the exact harsh sentence in your head. This selection bias of the brain is common across academia (~62% pooled prevalence in Salari et al., 2025; ~70% widely cited lifetime estimate discussed in Sakulku &amp; Alexander, 2011).</p>
+              <p class="pt-irp-guidance">Externalize the exact harsh sentence in your head. This selection bias of the brain is common across academia (~62% pooled prevalence in Salari et al., 2025; ~70% widely cited lifetime estimate discussed in Sakulku &amp; Alexander, 2011).</p>
             </div>
             <div class="pt-field">
               <div class="pt-field-head">
@@ -3700,10 +3700,10 @@
           <div class="pt-stack">
             <div>
               <h2 class="pt-card-title">Step 2: Collect 3–5 Objective Evidence Points (1 Min)</h2>
-              <p class="pt-muted">List facts, not opinions—verifiable evidence cannot be argued away. Documenting concrete mastery achievements counters imposter feelings and rebuilds self-efficacy (Clance &amp; Imes, 1978; Bandura, 1977).</p>
+              <p class="pt-irp-guidance">List facts, not opinions—verifiable evidence cannot be argued away. Documenting concrete mastery achievements counters imposter feelings and rebuilds self-efficacy (Clance &amp; Imes, 1978; Bandura, 1977).</p>
             </div>
             <div class="pt-alert pt-alert-accent" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-              <span id="irp-fact-text" style="font-style:italic;">${esc(fact)}</span>
+              <span id="irp-fact-text" class="pt-irp-quote" style="margin:0;">${esc(fact)}</span>
               <button type="button" class="pt-btn pt-btn-sm" id="irp-new-fact">Another Fact</button>
             </div>
             <div class="pt-card-subtle pt-small">
@@ -3736,11 +3736,11 @@
           <div class="pt-stack">
             <div>
               <h2 class="pt-card-title">Step 3: Rewrite Your Story with Dialectical "Both/And" (1 Min)</h2>
-              <p class="pt-muted">Imposter feelings span 9%–82% across 62 studies depending on cutoff (Bravata et al., 2020) and 62% pooled among trainees (Salari et al., 2025). Hold both the feeling AND the facts simultaneously (Dialectical Behavior Therapy; Linehan, 1993).</p>
+              <p class="pt-irp-guidance">Imposter feelings span 9%–82% across 62 studies depending on cutoff (Bravata et al., 2020) and 62% pooled among trainees (Salari et al., 2025). Hold both the feeling AND the facts simultaneously (Dialectical Behavior Therapy; Linehan, 1993).</p>
             </div>
             <div class="pt-card-subtle">
-              <div class="pt-small">Your original imposter thought:</div>
-              <div style="font-style:italic;margin-top:4px;">"${esc(d.trigger)}"</div>
+              <div class="pt-kicker">Your original imposter thought</div>
+              <div class="pt-irp-quote">"${esc(d.trigger)}"</div>
             </div>
             <div class="pt-stack" style="gap:8px;">
               <strong class="pt-small">Click a "Both/And" template to insert &amp; customize:</strong>
@@ -3765,7 +3765,7 @@
           <div class="pt-stack">
             <div>
               <h2 class="pt-card-title">Step 4: Build Compassion (1 Min)</h2>
-              <p class="pt-muted">Acknowledge one strength or progress point you are grateful for to counter negativity bias.</p>
+              <p class="pt-irp-guidance">Acknowledge one strength or progress point you are grateful for to counter negativity bias.</p>
             </div>
             <div class="pt-card-subtle pt-small">
               <strong>Prompts:</strong> Personal qualities (persistence, curiosity) · Skills developed (writing, coding, teaching) · Support systems · Opportunities · Growth moments
@@ -3788,7 +3788,7 @@
           <div class="pt-stack">
             <div>
               <h2 class="pt-card-title">Step 5: Take Action &amp; Connect (1 Min)</h2>
-              <p class="pt-muted">Sharing doubts with peers breaks pluralistic ignorance—the illusion that everyone else feels effortlessly confident (Prentice &amp; Miller, 1993). Take one low-stakes step to break isolation.</p>
+              <p class="pt-irp-guidance">Sharing doubts with peers breaks pluralistic ignorance—the illusion that everyone else feels effortlessly confident (Prentice &amp; Miller, 1993). Take one low-stakes step to break isolation.</p>
             </div>
             <div class="pt-stack" style="gap:8px;">
               <label class="pt-radio-card">
@@ -3842,8 +3842,8 @@
       }
 
       const historyHtml = state.history.length ? `
-        <section class="pt-card pt-stack">
-          <h3 class="pt-card-title" style="margin:0;">Completion History (${state.history.length})</h3>
+        <section class="pt-card pt-zone-results pt-stack">
+          <h3 class="pt-card-title" style="margin:0;">Completion History (<span class="pt-num">${state.history.length}</span>)</h3>
           <div class="pt-stack" style="gap:8px;">
             ${state.history.map((h) => `
               <details class="pt-gj-day-card">
@@ -3851,7 +3851,7 @@
                   <span>${esc(formatDateNice(h.date))} · "${esc(h.trigger.slice(0, 65))}${h.trigger.length > 65 ? '...' : ''}"</span>
                   <button type="button" class="pt-btn pt-btn-sm" data-irp-dl="${esc(h.id)}">Export .md</button>
                 </summary>
-                <div class="pt-stack" style="gap:6px;margin-top:10px;font-size:0.86rem;">
+                <div class="pt-stack" style="gap:6px;margin-top:10px;">
                   <div><strong>Evidence:</strong> ${[h.evidence_1, h.evidence_2, h.evidence_3, h.evidence_4, h.evidence_5].filter(Boolean).map(esc).join(' · ')}</div>
                   <div><strong>Reframe:</strong> ${esc(h.reframed_narrative)}</div>
                   <div><strong>Gratitude:</strong> ${esc(h.gratitude)}</div>
@@ -4227,9 +4227,9 @@
               <thead>
                 <tr>
                   <th>Day</th>
-                  <th class="is-center">1. Walked?<div class="pt-small" style="font-weight:400;text-transform:none;">20–45m (tiny: 10m)</div></th>
-                  <th class="is-center">2. Power Block done<div class="pt-small" style="font-weight:400;text-transform:none;">90m deep work (tiny: 25m)</div></th>
-                  <th class="is-center">3. 3 wins logged<div class="pt-small" style="font-weight:400;text-transform:none;">Nightly (tiny: 1 win)</div></th>
+                  <th class="is-center">1. Walked?<div class="pt-www-th-sub">20–45m (tiny: 10m)</div></th>
+                  <th class="is-center">2. Power Block done<div class="pt-www-th-sub">90m deep work (tiny: 25m)</div></th>
+                  <th class="is-center">3. 3 wins logged<div class="pt-www-th-sub">Nightly (tiny: 1 win)</div></th>
                   <th class="is-center">Status</th>
                 </tr>
               </thead>
@@ -4365,7 +4365,7 @@
             </div>
           </div>
 
-          <div class="pt-card pt-stack">
+          <div class="pt-card pt-zone-results pt-stack">
             <div>
               <h2 class="pt-card-title" style="margin:0;">Step 5 · End-of-Week Reflection</h2>
               <p class="pt-small">Remember: The secret to productivity in academia isn't doing more. It's doing the right things consistently.</p>
@@ -4415,8 +4415,8 @@
     function paint() {
       const fullDays = countFullDays(state.www.days);
       const archHtml = state.archive.length ? `
-        <section class="pt-card pt-stack">
-          <h3 class="pt-card-title" style="margin:0;">Archived Weeks (${state.archive.length})</h3>
+        <section class="pt-card pt-zone-results pt-stack">
+          <h3 class="pt-card-title" style="margin:0;">Archived Weeks (<span class="pt-num">${state.archive.length}</span>)</h3>
           <div class="pt-stack" style="gap:8px;">
             ${state.archive.map((a) => `
               <div class="pt-card-subtle pt-small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">

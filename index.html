@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en" data-theme="paper" data-font-preset="equity" data-font-size="default">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,22 +7,32 @@
   <meta name="description" content="A research-backed, offline-first Academic Operating System integrating Direction, Execution, Automation, Quick Start (Walk · Work · Win), Interactive Portal Tools, and Academic References.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%23ffffff'%3EPT%3C/text%3E%3C/svg%3E">
 
-  <!-- Optional Google Fonts with graceful offline system serif/sans/mono fallbacks -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-
-  <!-- Prevent theme flash on load -->
+  <!-- Prevent theme and typography flash before first paint -->
   <script>
     (function () {
       try {
+        var d = document.documentElement.dataset;
+        var theme = "paper";
+        var fontPreset = "equity";
+        var fontSize = "default";
         var raw = localStorage.getItem("powertrio_v1");
         if (raw) {
           var parsed = JSON.parse(raw);
-          if (parsed && (parsed.theme === "light" || parsed.theme === "paper" || parsed.theme === "dark")) {
-            document.documentElement.setAttribute("data-theme", parsed.theme);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.theme === "light" || parsed.theme === "paper" || parsed.theme === "dark") {
+              theme = parsed.theme;
+            }
+            if (parsed.fontPreset === "equity" || parsed.fontPreset === "valkyrie" || parsed.fontPreset === "heliotrope" || parsed.fontPreset === "century") {
+              fontPreset = parsed.fontPreset;
+            }
+            if (parsed.fontSize === "compact" || parsed.fontSize === "default" || parsed.fontSize === "large") {
+              fontSize = parsed.fontSize;
+            }
           }
         }
+        d.theme = theme;
+        d.fontPreset = fontPreset;
+        d.fontSize = fontSize;
       } catch (_e) {}
     })();
   </script>
@@ -61,6 +71,7 @@
           <span class="brand-sub">Academic Operating System</span>
         </span>
       </a>
+      <nav id="topbar-breadcrumb" class="topbar-breadcrumb hide-sm" aria-label="Breadcrumb"></nav>
     </div>
 
     <div class="topbar-actions">
@@ -69,28 +80,47 @@
         <kbd class="hide-sm">⌘K</kbd>
       </button>
 
-      <div class="theme-switcher hide-sm" role="group" aria-label="Color theme">
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="paper" aria-pressed="true">Paper</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      <button type="button" id="btn-appearance" class="btn btn-sm" popovertarget="appearance-menu" aria-haspopup="true" title="Theme, typeface, and reading scale">
+        Aa ▾
+      </button>
+
+      <div id="appearance-menu" popover="auto" class="popover-menu appearance-menu" aria-label="Appearance settings">
+        <div class="menu-label">Theme</div>
+        <div class="appearance-grid appearance-grid-3" role="group" aria-label="Color theme">
+          <button type="button" class="btn btn-xs" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="btn btn-xs" data-theme-choice="paper" aria-pressed="true">Paper</button>
+          <button type="button" class="btn btn-xs" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+
+        <div class="menu-sep"></div>
+
+        <div class="menu-label">Typeface</div>
+        <div class="appearance-grid appearance-grid-2" role="group" aria-label="Reading serif typeface">
+          <button type="button" class="btn btn-xs appearance-font-btn" data-font-preset="equity" aria-pressed="true">Equity</button>
+          <button type="button" class="btn btn-xs appearance-font-btn" data-font-preset="valkyrie" aria-pressed="false">Valkyrie</button>
+          <button type="button" class="btn btn-xs appearance-font-btn" data-font-preset="heliotrope" aria-pressed="false">Heliotrope</button>
+          <button type="button" class="btn btn-xs appearance-font-btn" data-font-preset="century" aria-pressed="false">Century Supra</button>
+        </div>
+
+        <div class="menu-sep"></div>
+
+        <div class="menu-label">Reading Size</div>
+        <div class="appearance-grid appearance-grid-3" role="group" aria-label="Reading font size">
+          <button type="button" class="btn btn-xs appearance-size-btn" data-font-size="compact" aria-pressed="false"><span>Compact</span><span class="appearance-size-hint">17.5px</span></button>
+          <button type="button" class="btn btn-xs appearance-size-btn" data-font-size="default" aria-pressed="true"><span>Default</span><span class="appearance-size-hint">19px</span></button>
+          <button type="button" class="btn btn-xs appearance-size-btn" data-font-size="large" aria-pressed="false"><span>Large</span><span class="appearance-size-hint">21px</span></button>
+        </div>
       </div>
 
-      <button type="button" id="btn-customize-toggle" class="btn btn-sm" aria-pressed="false">
+      <button type="button" id="btn-customize-toggle" class="btn btn-sm hide-xs" aria-pressed="false">
         Customize
       </button>
 
       <button type="button" class="btn btn-sm" popovertarget="workspace-menu" aria-haspopup="menu">
-        Export / Print ▾
+        Export<span class="hide-sm"> / Print</span> ▾
       </button>
 
       <div id="workspace-menu" popover="auto" class="popover-menu" role="menu">
-        <div class="menu-label">Theme</div>
-        <div style="display:flex;gap:4px;padding:4px 8px;">
-          <button type="button" class="btn btn-xs" data-theme-choice="light">Light</button>
-          <button type="button" class="btn btn-xs" data-theme-choice="paper">Paper</button>
-          <button type="button" class="btn btn-xs" data-theme-choice="dark">Dark</button>
-        </div>
-        <div class="menu-sep"></div>
         <div class="menu-label">Export &amp; Backup</div>
         <button type="button" class="menu-item" data-ws-action="export-md">Export Handbook (.md)</button>
         <button type="button" class="menu-item" data-ws-action="export-json">Export Workspace (.json)</button>
@@ -103,6 +133,8 @@
         <button type="button" class="menu-item is-danger" data-ws-action="reset-curriculum">Reset Curriculum Edits…</button>
       </div>
     </div>
+
+    <div id="reading-progress-bar" class="reading-progress-bar" aria-hidden="true"></div>
   </header>
 
   <div class="app-shell" id="app-shell">

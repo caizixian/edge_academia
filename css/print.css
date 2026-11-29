@@ -1,11 +1,24 @@
 /* ==========================================================================
    The PhD Power Trio — Print & PDF Stylesheet
+   Matthew Butterick Practical Typography print specifications (MB Type)
    ========================================================================== */
+
+@page {
+  margin: 0.85in;
+}
 
 @media print {
   :root,
   :root[data-theme="dark"],
   :root[data-theme="paper"] {
+    --font-serif: "Equity B", "Equity A", "Iowan Old Style", Georgia, serif;
+    --font-serif-caps: "Equity B Caps", "Equity A Caps", "Equity B", Georgia, serif;
+    --font-sans: "Concourse 4", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans-strong: "Concourse 6", "Concourse 4", -apple-system, sans-serif;
+    --font-sans-caps: "Concourse 4 Caps", "Concourse 4", -apple-system, sans-serif;
+    --font-index: "Concourse Index", "Concourse 6", sans-serif;
+    --font-mono: "Triplicate B Code", "Triplicate A Code", Menlo, monospace;
+
     --bg: #ffffff;
     --surface: #ffffff;
     --surface-elevated: #ffffff;
@@ -21,13 +34,81 @@
   body {
     background: #ffffff !important;
     color: #111827 !important;
-    font-size: 11pt;
-    line-height: 1.5;
+    font-family: "Equity B", "Equity A", "Iowan Old Style", Georgia, serif;
+    font-size: 10.5pt;
+    line-height: 1.38;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures contextual;
+    font-variant-numeric: oldstyle-nums proportional-nums;
+    orphans: 3;
+    widows: 3;
+  }
+
+  p,
+  li,
+  blockquote {
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .lesson-title,
+  .section-title,
+  .module-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+    color: #000000 !important;
+  }
+
+  h1,
+  .lesson-title,
+  .print-cover h1 {
+    font-family: "Equity B", "Equity A", Georgia, serif;
+    font-weight: 700;
+    line-height: 1.18;
+  }
+
+  h2,
+  h3,
+  h4,
+  .section-title,
+  .module-heading {
+    font-family: "Concourse 6", "Concourse 4", sans-serif;
+    font-weight: 700;
+    line-height: 1.24;
+  }
+
+  .eyebrow,
+  .kicker,
+  .section-kicker,
+  .lesson-kicker,
+  .module-kicker,
+  .pillar-badge,
+  .ref-meta-label {
+    font-family: "Concourse 4 Caps", "Concourse 4", sans-serif !important;
+    text-transform: none !important;
+    letter-spacing: 0.04em;
+  }
+
+  code,
+  pre,
+  kbd,
+  .inline-code {
+    font-family: "Triplicate B Code", "Triplicate A Code", Menlo, monospace !important;
+    font-size: 9pt !important;
+    line-height: 1.4;
   }
 
   .topbar,
+  .topbar-breadcrumb,
+  .reading-progress-bar,
+  .appearance-menu,
   .sidebar,
   .sidebar-backdrop,
+  .lesson-toc-rail,
   .customize-banner,
   .customize-toolbar,
   .lesson-footer-nav,
@@ -39,12 +120,18 @@
     display: none !important;
   }
 
-  .app-shell {
+  .app-shell,
+  .lesson-layout {
     display: block !important;
   }
 
   .main-content {
     padding: 0 !important;
+  }
+
+  .reading-column,
+  .view-container {
+    max-width: none !important;
   }
 
   /* When #print-root has content prepared by Export.printHandbook(), print it cleanly;
@@ -64,7 +151,7 @@
   }
 
   .print-cover h1 {
-    font-family: var(--font-serif);
+    font-family: "Equity B", "Equity A", Georgia, serif;
     font-size: 26pt;
     margin-bottom: 6pt;
   }
@@ -96,12 +183,13 @@
     background: transparent !important;
     padding: 0 !important;
     color: #374151 !important;
-    font-family: var(--font-serif) !important;
+    font-family: "Equity B", "Equity A", Georgia, serif !important;
     font-size: 0.92em !important;
   }
 
   a[href^="http"]::after {
     content: " (" attr(href) ")";
+    font-family: "Triplicate B Code", "Triplicate A Code", monospace;
     font-size: 8.5pt;
     color: #6b7280;
   }

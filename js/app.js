@@ -13,6 +13,11 @@
   var refFilterType = "All";
   var refSearchQuery = "";
 
+  var lessonScrollObserver = null;
+  var activeTocIds = {};
+  var progressRafPending = false;
+  var lastScrolledLessonId = null;
+
   var SECTION_TYPE_LABELS = {
     reality: "Academic Reality",
     science: "Behavioral Science",
@@ -34,7 +39,73 @@
     return { view: "overview", param: null };
   }
 
-  /* ---------- Topbar & Shell Controls ---------- */
+  function parseProtocolStep(title, fallbackNum) {
+    var raw = String(title || "").trim();
+    var m = raw.match(/^(?:Step\s+)?(\d+)\s*[.):—–-]\s+(.+)$/i);
+    if (m) {
+      return { num: parseInt(m[1], 10), title: m[2].trim() };
+    }
+    return { num: fallbackNum, title: raw };
+  }
+
+  function isTypingTarget(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = el.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (el.isContentEditable) return true;
+    return Boolean(el.closest && el.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']"));
+  }
+
+  function hasOpenDialog() {
+    return Boolean(document.querySelector("dialog[open]"));
+  }
+
+  function toggleSidebar() {
+    var shell = document.getElementById("app-shell");
+    if (window.matchMedia("(max-width: 980px)").matches) {
+      if (shell) shell.classList.toggle("is-mobile-open");
+    } else {
+      PowerTrio.Store.toggleSidebarCollapsed();
+    }
+  }
+
+  /* ---------- Topbar Breadcrumb, Scroll Progress & Appearance Sync ---------- */
+  function syncAppearanceControls() {
+    var state = PowerTrio.Store.getState();
+    var activeTheme = state.theme || document.documentElement.getAttribute("data-theme") || "paper";
+    var activeFont = state.fontPreset || document.documentElement.getAttribute("data-font-preset") || "equity";
+    var activeSize = state.fontSize || document.documentElement.getAttribute("data-font-size") || "default";
+
+    var themeBtns = document.querySelectorAll("button[data-theme-choice]");
+    for (var i = 0; i < themeBtns.length; i++) {
+      var isThemeActive = themeBtns[i].getAttribute("data-theme-choice") === activeTheme;
+      themeBtns[i].setAttribute("aria-pressed", String(isThemeActive));
+      themeBtns[i].classList.toggle("is-active", isThemeActive);
+    }
+
+    var fontBtns = document.querySelectorAll("button[data-font-preset]");
+    for (var f = 0; f < fontBtns.length; f++) {
+      var isFontActive = fontBtns[f].getAttribute("data-font-preset") === activeFont;
+      fontBtns[f].setAttribute("aria-pressed", String(isFontActive));
+      fontBtns[f].classList.toggle("is-active", isFontActive);
+    }
+
+    var sizeBtns = document.querySelectorAll("button[data-font-size]");
+    for (var s = 0; s < sizeBtns.length; s++) {
+      var isSizeActive = sizeBtns[s].getAttribute("data-font-size") === activeSize;
+      sizeBtns[s].setAttribute("aria-pressed", String(isSizeActive));
+      sizeBtns[s].classList.toggle("is-active", isSizeActive);
+    }
+  }
+
+  function alignPopoverToTrigger(popoverEl, triggerEl) {
+    if (!popoverEl || !triggerEl) return;
+    var rect = triggerEl.getBoundingClientRect();
+    var rightGap = Math.max(12, Math.round(window.innerWidth - rect.right));
+    var maxRight = Math.max(12, window.innerWidth - popoverEl.offsetWidth - 12);
+    popoverEl.style.right = Math.min(rightGap, maxRight) + "px";
+  }
+
   function syncHeaderControls() {
     var state = PowerTrio.Store.getState();
     var shell = document.getElementById("app-shell");
@@ -42,17 +113,163 @@
       shell.classList.toggle("is-sidebar-collapsed", Boolean(state.sidebarCollapsed));
     }
 
-    var themeBtns = document.querySelectorAll("[data-theme-choice]");
-    for (var i = 0; i < themeBtns.length; i++) {
-      var th = themeBtns[i].getAttribute("data-theme-choice");
-      themeBtns[i].setAttribute("aria-pressed", th === state.theme ? "true" : "false");
-    }
+    syncAppearanceControls();
 
     var custBtn = document.getElementById("btn-customize-toggle");
     if (custBtn) {
       custBtn.classList.toggle("is-active", Boolean(state.customizeMode));
       custBtn.setAttribute("aria-pressed", state.customizeMode ? "true" : "false");
       custBtn.textContent = state.customizeMode ? "Done Customizing" : "Customize";
+    }
+  }
+
+  function updateTopbarBreadcrumb(route) {
+    var nav = document.getElementById("topbar-breadcrumb");
+    if (!nav) return;
+
+    var utils = PowerTrio.Utils;
+    var sep = '<span class="breadcrumb-sep" aria-hidden="true">›</span>';
+    var r = route || parseRoute();
+
+    if (r.view === "lesson" && r.param) {
+      var found = utils.findLessonById(r.param, { includeArchived: true });
+      if (found) {
+        var lessonLabel = found.lesson.number ? ("Lesson " + found.lesson.number) : found.lesson.title;
+        nav.innerHTML =
+          '<a href="#overview">Overview</a>' +
+          sep +
+          "<span>" + utils.escapeHtml(found.course.title) + "</span>" +
+          sep +
+          '<span class="breadcrumb-current" aria-current="page">' + utils.escapeHtml(lessonLabel) + "</span>";
+        return;
+      }
+      nav.innerHTML = '<a href="#overview">Overview</a>' + sep + '<span class="breadcrumb-current" aria-current="page">Lesson</span>';
+      return;
+    }
+
+    if (r.view === "quick-start") {
+      nav.innerHTML = '<a href="#overview">Overview</a>' + sep + '<span class="breadcrumb-current" aria-current="page">Quick Start</span>';
+      return;
+    }
+
+    if (r.view === "tools") {
+      var catalog = (PowerTrio.DATA && PowerTrio.DATA.meta && PowerTrio.DATA.meta.toolsCatalog) || [];
+      var activeToolId = r.param || "power-audit";
+      var toolObj = catalog.find(function (t) { return t.id === activeToolId; });
+      nav.innerHTML =
+        '<a href="#overview">Overview</a>' +
+        sep +
+        '<a href="#tools">Portal Tools</a>' +
+        (toolObj ? (sep + '<span class="breadcrumb-current" aria-current="page">' + utils.escapeHtml(toolObj.name) + "</span>") : "");
+      return;
+    }
+
+    if (r.view === "references") {
+      nav.innerHTML = '<a href="#overview">Overview</a>' + sep + '<span class="breadcrumb-current" aria-current="page">Academic References</span>';
+      return;
+    }
+
+    nav.innerHTML = '<span class="breadcrumb-current" aria-current="page">Overview</span>';
+  }
+
+  function updateReadingProgress() {
+    var bar = document.getElementById("reading-progress-bar");
+    if (!bar) return;
+
+    var route = parseRoute();
+    if (route.view !== "lesson") {
+      bar.style.width = "0%";
+      bar.classList.remove("is-visible");
+      return;
+    }
+
+    var scrollMax = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = scrollMax > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollMax) * 100)) : 0;
+    bar.style.width = pct.toFixed(2) + "%";
+    bar.classList.add("is-visible");
+  }
+
+  function scheduleReadingProgressUpdate() {
+    if (progressRafPending) return;
+    progressRafPending = true;
+    window.requestAnimationFrame(function () {
+      progressRafPending = false;
+      updateReadingProgress();
+    });
+  }
+
+  /* ---------- Lesson Scroll-Spy ("On This Page" Jump Rail) ---------- */
+  function teardownLessonScrollSpy() {
+    if (lessonScrollObserver) {
+      lessonScrollObserver.disconnect();
+      lessonScrollObserver = null;
+    }
+    activeTocIds = {};
+  }
+
+  function setActiveTocLink(targetId) {
+    if (!targetId) return;
+    var links = document.querySelectorAll(".lesson-toc-rail .toc-rail-link[data-toc-target]");
+    for (var i = 0; i < links.length; i++) {
+      var isMatch = links[i].getAttribute("data-toc-target") === targetId;
+      links[i].classList.toggle("is-active", isMatch);
+      if (isMatch) {
+        links[i].setAttribute("aria-current", "location");
+      } else {
+        links[i].removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function setupLessonScrollSpy(container) {
+    teardownLessonScrollSpy();
+    if (!container) return;
+
+    var anchors = Array.prototype.slice.call(container.querySelectorAll("[data-toc-anchor]"));
+    if (anchors.length === 0) return;
+
+    setActiveTocLink(anchors[0].id);
+
+    if (typeof window.IntersectionObserver !== "function") return;
+
+    lessonScrollObserver = new window.IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var id = entries[i].target.id;
+          if (entries[i].isIntersecting) {
+            activeTocIds[id] = true;
+          } else {
+            delete activeTocIds[id];
+          }
+        }
+
+        // Pick first visible anchor in document order
+        for (var a = 0; a < anchors.length; a++) {
+          if (activeTocIds[anchors[a].id]) {
+            setActiveTocLink(anchors[a].id);
+            return;
+          }
+        }
+
+        // Fallback: pick last anchor whose top scrolled above the reading threshold
+        var threshold = 110;
+        var chosen = anchors[0].id;
+        for (var b = 0; b < anchors.length; b++) {
+          var rect = anchors[b].getBoundingClientRect();
+          if (rect.top <= threshold) {
+            chosen = anchors[b].id;
+          }
+        }
+        setActiveTocLink(chosen);
+      },
+      {
+        rootMargin: "-84px 0px -65% 0px",
+        threshold: [0, 0.1]
+      }
+    );
+
+    for (var k = 0; k < anchors.length; k++) {
+      lessonScrollObserver.observe(anchors[k]);
     }
   }
 
@@ -68,13 +285,15 @@
       includeArchived: Boolean(state.customizeMode && state.showArchived)
     });
 
-    // Ensure active lesson's course & module are expanded
+    // Auto-expand active lesson's course & module
     if (route.view === "lesson" && route.param) {
       var activeFound = utils.findLessonById(route.param, { includeArchived: true });
       if (activeFound) {
         expandedCourses[activeFound.course.id] = true;
         delete collapsedModules[activeFound.module.id];
       }
+    } else {
+      lastScrolledLessonId = null;
     }
 
     var activeFlat = utils.getFlatLessons({ includeArchived: false });
@@ -88,6 +307,10 @@
     var toolCount = (PowerTrio.DATA && PowerTrio.DATA.meta && Array.isArray(PowerTrio.DATA.meta.toolsCatalog))
       ? PowerTrio.DATA.meta.toolsCatalog.length
       : 7;
+
+    var allCoursesExpanded = courses.length > 0 && courses.every(function (c) {
+      return expandedCourses[c.id] !== false;
+    });
 
     var html = [];
 
@@ -110,8 +333,17 @@
     html.push("</nav>");
 
     // Curriculum Tree
-    html.push('<div>');
-    html.push('<div class="sidebar-section-label" style="margin-bottom:6px;">Curriculum</div>');
+    html.push("<div>");
+    html.push(
+      '<div class="sidebar-section-head">' +
+      '<div class="sidebar-section-label">Curriculum</div>' +
+      '<button type="button" class="sidebar-expand-btn" data-toggle-all-courses aria-label="' +
+      (allCoursesExpanded ? "Collapse all courses" : "Expand all courses") +
+      '">' +
+      (allCoursesExpanded ? "Collapse all" : "Expand all") +
+      "</button>" +
+      "</div>"
+    );
 
     courses.forEach(function (course) {
       var cTotal = 0;
@@ -176,9 +408,10 @@
                   '"' +
                   (isChecked ? " checked" : "") +
                   ' aria-label="Mark ' + utils.escapeHtml(lesson.title) + ' complete">' +
-                  '<a class="toc-lesson-link" href="#lesson/' + encodeURIComponent(lesson.id) + '">' +
+                  '<a class="toc-lesson-link" href="#lesson/' + encodeURIComponent(lesson.id) + '"' +
+                  (isCurrent ? ' aria-current="page"' : "") + ">" +
                   "<span>" +
-                  (lesson.number ? "<strong>" + utils.escapeHtml(lesson.number) + "</strong> " : "") +
+                  (lesson.number ? '<span class="toc-lesson-num">' + utils.escapeHtml(lesson.number) + "</span> " : "") +
                   utils.escapeHtml(lesson.title) +
                   "</span>" +
                   '<span class="toc-lesson-sub">' +
@@ -217,13 +450,35 @@
     });
 
     html.push("</div>");
+
+    // Subtle Keyboard Shortcut Hint Strip
+    html.push(
+      '<div class="sidebar-shortcut-strip" aria-label="Keyboard shortcuts">' +
+      '<span class="shortcut-item"><kbd>/</kbd> Search</span>' +
+      '<span class="shortcut-item"><kbd>[</kbd><kbd>]</kbd> Prev/Next</span>' +
+      '<span class="shortcut-item"><kbd>b</kbd> Sidebar</span>' +
+      "</div>"
+    );
+
     sidebar.innerHTML = html.join("");
+
+    // Smoothly scroll newly active lesson item into view inside sidebar
+    if (route.view === "lesson" && route.param && route.param !== lastScrolledLessonId) {
+      lastScrolledLessonId = route.param;
+      window.requestAnimationFrame(function () {
+        var activeRow = sidebar.querySelector(".toc-lesson-row.is-active");
+        if (activeRow && typeof activeRow.scrollIntoView === "function") {
+          activeRow.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      });
+    }
   }
 
   function navLinkHtml(href, label, isActive, badge) {
     var utils = PowerTrio.Utils;
     return (
-      '<a class="nav-link' + (isActive ? " is-active" : "") + '" href="' + href + '">' +
+      '<a class="nav-link' + (isActive ? " is-active" : "") + '" href="' + href + '"' +
+      (isActive ? ' aria-current="page"' : "") + ">" +
       '<span class="nav-link-left">' + utils.escapeHtml(label) + "</span>" +
       (badge ? '<span class="nav-count">' + utils.escapeHtml(badge) + "</span>" : "") +
       "</a>"
@@ -264,7 +519,22 @@
       includeArchived: Boolean(state.customizeMode && state.showArchived)
     });
     var flat = utils.getFlatLessons({ includeArchived: false });
+    var completedCount = 0;
+    for (var ci = 0; ci < flat.length; ci++) {
+      if (state.completedLessons[flat[ci].lesson.id]) completedCount++;
+    }
     var nextUnfinished = flat.find(function (item) { return !state.completedLessons[item.lesson.id]; }) || flat[0];
+    var lastLessonId = typeof PowerTrio.Store.getLastLesson === "function"
+      ? PowerTrio.Store.getLastLesson()
+      : (state.lastVisitedLessonId || null);
+    var lastFound = lastLessonId
+      ? flat.find(function (item) { return item.lesson.id === lastLessonId; })
+      : null;
+
+    var isFreshStart = !lastFound && completedCount === 0;
+    var resumeTarget = isFreshStart
+      ? flat[0]
+      : ((lastFound && !state.completedLessons[lastFound.lesson.id]) ? lastFound : (nextUnfinished || lastFound || flat[0]));
 
     var html = [];
     html.push('<div class="view-container">');
@@ -278,7 +548,7 @@
       html.push('<p class="hero-tagline">“' + utils.escapeHtml(meta.tagline) + "”</p>");
     }
     if (meta.heroSummary) {
-      html.push('<p class="hero-summary">' + utils.formatInlineText(meta.heroSummary) + "</p>");
+      html.push('<p class="hero-summary overview-prose">' + utils.formatInlineText(meta.heroSummary) + "</p>");
     }
     var refTotal = Array.isArray(data.references) ? data.references.length : 0;
     var toolTotal = Array.isArray(meta.toolsCatalog) ? meta.toolsCatalog.length : 7;
@@ -287,19 +557,46 @@
       var cleanAuthor = String(meta.author).replace(/\s*\(Practical Local Synthesis\)\s*/i, "").trim();
       html.push("<span><strong>Curriculum by:</strong> " + utils.escapeHtml(cleanAuthor) + "</span>");
     }
-    html.push("<span>" + courses.length + " Subsystems · " + flat.length + " Lessons · " + toolTotal + " Interactive Tools · " + refTotal + " Peer-Reviewed References</span>");
+    html.push('<span class="hero-stats">' + courses.length + " Subsystems · " + flat.length + " Lessons · " + toolTotal + " Interactive Tools · " + refTotal + " Peer-Reviewed References</span>");
     html.push("</div>");
-    html.push('<div class="hero-actions">');
-    if (nextUnfinished) {
+
+    // Smart Resume CTA Strip
+    if (resumeTarget) {
+      var resumeNum = resumeTarget.lesson.number ? ("Lesson " + resumeTarget.lesson.number) : "Lesson";
+      var primaryCtaLabel = isFreshStart
+        ? ("Start " + resumeNum)
+        : ("Continue: " + resumeNum + " — " + resumeTarget.lesson.title);
+      var resumeKicker = isFreshStart
+        ? "Start Your Academic OS"
+        : (completedCount > 0
+          ? ("Up Next · " + completedCount + " of " + flat.length + " lessons complete")
+          : "Resume Where You Left Off");
+
+      html.push('<div class="resume-cta-strip">');
+      html.push('<div class="resume-cta-meta">');
+      html.push('<span class="resume-kicker">' + utils.escapeHtml(resumeKicker) + "</span>");
       html.push(
-        '<a class="btn btn-primary" href="#lesson/' + encodeURIComponent(nextUnfinished.lesson.id) + '">' +
-          (Object.keys(state.completedLessons).length > 0 ? "Resume Next Lesson" : "Start Lesson " + utils.escapeHtml(nextUnfinished.lesson.number)) +
-          " →</a>"
+        '<div class="resume-cta-detail">' +
+        utils.escapeHtml(resumeTarget.course.title) +
+        " · " +
+        utils.escapeHtml(resumeTarget.lesson.title) +
+        "</div>"
       );
+      html.push("</div>");
+      html.push('<div class="resume-cta-buttons">');
+      html.push(
+        '<a class="btn btn-primary" href="#lesson/' + encodeURIComponent(resumeTarget.lesson.id) + '">' +
+        utils.escapeHtml(primaryCtaLabel) +
+        " →</a>"
+      );
+      html.push('<a class="btn btn-soft" href="#quick-start">Quick Start (Walk · Work · Win)</a>');
+      html.push("</div>");
+      html.push("</div>");
     }
-    html.push('<a class="btn btn-soft" href="#quick-start">Quick Start: Walk · Work · Win</a>');
-    html.push('<a class="btn" href="#tools">Open Portal Tools</a>');
-    html.push('<a class="btn" href="#references">Browse References</a>');
+
+    html.push('<div class="hero-actions">');
+    html.push('<a class="btn btn-sm" href="#tools">Open Portal Tools</a>');
+    html.push('<a class="btn btn-sm" href="#references">Browse Academic References</a>');
     html.push("</div>");
     html.push("</section>");
 
@@ -307,19 +604,19 @@
     if (meta.osDiagnosis) {
       var diag = meta.osDiagnosis;
       html.push('<section class="section-block">');
-      html.push('<div class="section-head"><h2>Why Tips Fail & Why an OS Wins</h2><p>Replacing "' + utils.escapeHtml(diag.enemy || "Academic Suffering Culture") + '" with interlocking infrastructure.</p></div>');
+      html.push('<div class="section-head"><h2>Why Tips Fail &amp; Why an OS Wins</h2><p>Replacing "' + utils.escapeHtml(diag.enemy || "Academic Suffering Culture") + '" with interlocking infrastructure.</p></div>');
       html.push('<div class="os-grid">');
 
       html.push('<div class="card">');
       html.push('<span class="pillar-badge" style="background:var(--danger-soft);color:var(--danger);">The Broken Loop</span>');
-      html.push('<p style="margin-top:10px;font-size:0.92rem;color:var(--text-muted);">Running a research career on scattered tips instead of an operating system produces the same exhausting cycle:</p>');
+      html.push('<p style="margin-top:10px;font-size:var(--text-sm,0.96875rem);color:var(--text-muted);">Running a research career on scattered tips instead of an operating system produces the same exhausting cycle:</p>');
       html.push('<div class="broken-loop-list">');
       (diag.brokenLoop || []).forEach(function (step, idx) {
         html.push('<span class="loop-node">' + utils.escapeHtml(step) + "</span>");
         if (idx < diag.brokenLoop.length - 1) html.push('<span class="loop-arrow">→</span>');
       });
       html.push("</div>");
-      html.push('<p style="font-size:0.86rem;color:var(--text-muted);"><strong>The Enemy:</strong> ' + utils.escapeHtml(diag.enemy || "Academic Suffering Culture") + " — the myth that exhaustion equals rigor.</p>");
+      html.push('<p style="font-size:var(--text-sm,0.96875rem);color:var(--text-muted);"><strong>The Enemy:</strong> ' + utils.escapeHtml(diag.enemy || "Academic Suffering Culture") + " — the myth that exhaustion equals rigor.</p>");
       html.push("</div>");
 
       html.push('<div class="card">');
@@ -349,14 +646,14 @@
     // Quick Start Preview
     if (meta.quickStart) {
       html.push('<section class="section-block">');
-      html.push('<div class="section-head"><h2>Daily Entry: Walk · Work · Win</h2><a class="btn btn-sm btn-soft" href="#quick-start">Full Quick Start & Weekly Planner →</a></div>');
+      html.push('<div class="section-head"><h2>Daily Entry: Walk · Work · Win</h2><a class="btn btn-sm btn-soft" href="#quick-start">Full Quick Start &amp; Weekly Planner →</a></div>');
       html.push('<div class="moves-grid">');
       (meta.quickStart.moves || []).forEach(function (mv) {
         html.push(
           '<div class="move-card">' +
             '<span class="move-step">' + utils.escapeHtml(mv.step) + "</span>" +
             "<h3>" + utils.escapeHtml(mv.subtitle) + "</h3>" +
-            '<p style="font-size:0.9rem;color:var(--text-muted);">' + utils.formatInlineText(mv.protocol) + "</p>" +
+            '<p style="font-size:var(--text-sm,0.96875rem);color:var(--text-muted);line-height:1.5;">' + utils.formatInlineText(mv.protocol) + "</p>" +
             (mv.tinyVersion
               ? '<div class="tiny-floor-box"><strong>Bad-Day Floor</strong>' + utils.formatInlineText(mv.tinyVersion) + "</div>"
               : "") +
@@ -390,7 +687,7 @@
 
     // Course Cards
     html.push('<section class="section-block">');
-    html.push('<div class="section-head"><h2>The Three Subsystems (Courses & Modules)</h2><p>Select any module or lesson to begin, or toggle Customize to edit the curriculum.</p></div>');
+    html.push('<div class="section-head"><h2>The Three Subsystems (Courses &amp; Modules)</h2><p>Select any module or lesson to begin, or toggle Customize to edit the curriculum.</p></div>');
     html.push('<div class="courses-stack">');
 
     courses.forEach(function (course) {
@@ -414,7 +711,7 @@
 
       html.push('<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">');
       if (course.durationLabel) html.push('<span class="duration-pill">' + utils.escapeHtml(course.durationLabel) + "</span>");
-      html.push('<span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">' + cDone + "/" + cLessons.length + " complete (" + cPct + "%)</span>");
+      html.push('<span class="course-progress-meta">' + cDone + "/" + cLessons.length + " complete (" + cPct + "%)</span>");
       html.push("</div>");
       html.push("</div>");
 
@@ -433,7 +730,7 @@
 
       if (course.overview) {
         var paras = String(course.overview).split(/\n\s*\n/);
-        html.push('<div class="course-overview-text">');
+        html.push('<div class="course-overview-text overview-prose">');
         paras.forEach(function (p) {
           if (p.trim()) html.push("<p>" + utils.formatInlineText(p.trim()) + "</p>");
         });
@@ -508,16 +805,20 @@
 
     html.push('<div class="view-container reading-column">');
     html.push(renderCustomizeBanner());
-    html.push('<div class="breadcrumbs"><a href="#overview">Overview</a><span>/</span><span>Quick Start & Weekly Planner</span></div>');
+    html.push('<div class="breadcrumbs"><a href="#overview">Overview</a><span>/</span><span>Quick Start &amp; Weekly Planner</span></div>');
 
     html.push('<section class="hero-card">');
     html.push('<span class="pillar-badge" data-pillar="Quick Start">Quick Start Protocol</span>');
     html.push('<h1 class="hero-title" style="margin-top:10px;">' + utils.escapeHtml(qs.title || "Quick Start Guide: Walk. Work. Win.") + "</h1>");
     if (qs.subtitle) html.push('<p class="hero-tagline">' + utils.escapeHtml(qs.subtitle) + "</p>");
-    (qs.introParagraphs || []).forEach(function (p) {
-      html.push('<p style="margin-bottom:12px;color:var(--text);">' + utils.formatInlineText(p) + "</p>");
-    });
-    html.push('<div class="hero-actions" style="margin-top:16px;">');
+    if (Array.isArray(qs.introParagraphs) && qs.introParagraphs.length > 0) {
+      html.push('<div class="quickstart-body">');
+      qs.introParagraphs.forEach(function (p) {
+        html.push("<p>" + utils.formatInlineText(p) + "</p>");
+      });
+      html.push("</div>");
+    }
+    html.push('<div class="hero-actions" style="margin-top:18px;">');
     html.push('<a class="btn btn-primary" href="#tools/www-tracker">Open Interactive Walk · Work · Win Tracker &amp; Weekly Planner →</a>');
     html.push("</div></section>");
 
@@ -527,7 +828,7 @@
     html.push('<div class="moves-grid" style="grid-template-columns:1fr;">');
     (qs.moves || []).forEach(function (mv) {
       html.push('<article class="move-card">');
-      html.push('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">');
+      html.push('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">');
       html.push('<span class="move-step">' + utils.escapeHtml(mv.step) + "</span>");
       if (Array.isArray(mv.citationIds) && mv.citationIds.length) {
         html.push('<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
@@ -536,7 +837,7 @@
       }
       html.push("</div>");
       html.push("<h3>" + utils.escapeHtml(mv.subtitle) + "</h3>");
-      if (mv.protocol) html.push("<p>" + utils.formatInlineText(mv.protocol) + "</p>");
+      if (mv.protocol) html.push('<p class="quickstart-body">' + utils.formatInlineText(mv.protocol) + "</p>");
       if (mv.tinyVersion) {
         html.push('<div class="tiny-floor-box"><strong>Bad-Day Floor (Minimum Viable Dose)</strong>' + utils.formatInlineText(mv.tinyVersion) + "</div>");
       }
@@ -551,14 +852,15 @@
     html.push('<section class="section-block">');
     html.push('<div class="section-head"><h2>' + utils.escapeHtml(wp.title || "Weekly Focus Planner") + "</h2><p>" + utils.escapeHtml(wp.subtitle || "") + "</p></div>");
     html.push('<div class="planner-steps">');
-    (wp.steps || []).forEach(function (st) {
+    (wp.steps || []).forEach(function (st, idx) {
+      var parsedWp = parseProtocolStep(st.title, st.step || (idx + 1));
       html.push(
-        '<div class="planner-step-card">' +
-          '<div class="step-num-badge">' + utils.escapeHtml(st.step) + "</div>" +
+        '<div class="planner-step-card" data-step-num="' + utils.escapeHtml(parsedWp.num) + '">' +
+          '<div class="step-num-badge" aria-hidden="true">' + utils.escapeHtml(parsedWp.num) + "</div>" +
           "<div>" +
-          '<h3 style="font-family:var(--font-serif);font-size:1.12rem;margin-bottom:4px;color:var(--text-strong);">' +
-          utils.formatInlineText(st.title) + "</h3>" +
-          '<p style="font-size:0.94rem;color:var(--text-muted);">' + utils.formatInlineText(st.prompt) + "</p>" +
+          '<h3 style="font-family:var(--font-serif);font-size:1.18rem;margin-bottom:5px;color:var(--text-strong);">' +
+          utils.formatInlineText(parsedWp.title) + "</h3>" +
+          '<p class="quickstart-body" style="color:var(--text-muted);">' + utils.formatInlineText(st.prompt) + "</p>" +
           "</div></div>"
       );
     });
@@ -568,7 +870,7 @@
       html.push('<div class="ped-callout" style="margin-top:18px;"><span class="callout-label">Weekly Maxim</span>' + utils.formatInlineText(wp.closingMaxim) + "</div>");
     }
 
-    html.push('<div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">');
+    html.push('<div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;">');
     html.push('<a class="btn btn-primary" href="#tools/www-tracker">Use Interactive Walk · Work · Win Tracker &amp; Weekly Planner →</a>');
     html.push('<a class="btn" href="#overview">Back to Overview</a>');
     html.push("</div></section>");
@@ -596,15 +898,28 @@
     var course = found.course;
     var mod = found.module;
     var lesson = found.lesson;
+
+    // Persist last visited lesson safely without triggering re-render loop
+    if (typeof PowerTrio.Store.setLastLesson === "function") {
+      var prevLast = typeof PowerTrio.Store.getLastLesson === "function" ? PowerTrio.Store.getLastLesson() : null;
+      if (prevLast !== lesson.id) {
+        PowerTrio.Store.setLastLesson(lesson.id);
+      }
+    }
+
     var isCompleted = Boolean(state.completedLessons[lesson.id]);
     var isOriginal = Boolean(utils.getOriginalLesson(lesson.id));
     var lessonIndexInMod = mod.lessons.findIndex(function (l) { return l.id === lesson.id; });
     var answers = (state.exerciseAnswers && state.exerciseAnswers[lesson.id]) || {};
     var noteText = (state.personalNotes && state.personalNotes[lesson.id]) || "";
+    var tCatalog = (PowerTrio.DATA && PowerTrio.DATA.meta && PowerTrio.DATA.meta.toolsCatalog) || [];
+    var sections = Array.isArray(lesson.sections) ? lesson.sections : [];
 
     var html = [];
-    html.push('<div class="view-container reading-column">');
+    html.push('<div class="view-container">');
     html.push(renderCustomizeBanner());
+    html.push('<div class="lesson-layout">');
+    html.push('<article class="lesson-article">');
 
     // Breadcrumbs
     html.push(
@@ -636,7 +951,6 @@
         "</button>"
     );
     if (Array.isArray(course.toolIds) && course.toolIds.length > 0) {
-      var tCatalog = (PowerTrio.DATA && PowerTrio.DATA.meta && PowerTrio.DATA.meta.toolsCatalog) || [];
       course.toolIds.forEach(function (toolId) {
         var tObj = tCatalog.find(function (t) { return t.id === toolId; });
         html.push('<a class="btn btn-soft" href="#tools/' + encodeURIComponent(toolId) + '">Open ' + utils.escapeHtml(tObj ? tObj.name : toolId) + " →</a>");
@@ -670,11 +984,19 @@
     }
 
     // Pedagogical Sections
+    var tocItems = [];
     html.push('<div class="lesson-sections">');
-    (lesson.sections || []).forEach(function (sec) {
+    sections.forEach(function (sec, secIdx) {
       var sType = sec.type || "core";
       var typeLabel = SECTION_TYPE_LABELS[sType] || sType;
-      html.push('<section class="ped-section" data-type="' + utils.escapeHtml(sType) + '">');
+      var secId = "sec-" + secIdx;
+      tocItems.push({
+        id: secId,
+        label: sec.heading || typeLabel,
+        isSub: false
+      });
+
+      html.push('<section id="' + secId + '" class="ped-section lesson-section" data-type="' + utils.escapeHtml(sType) + '" data-toc-anchor>');
       html.push('<span class="ped-section-type">' + utils.escapeHtml(typeLabel) + "</span>");
       if (sec.heading) html.push('<h2 class="ped-section-heading">' + utils.escapeHtml(sec.heading) + "</h2>");
       html.push('<div class="ped-body">');
@@ -693,12 +1015,16 @@
 
       if (Array.isArray(sec.steps) && sec.steps.length > 0) {
         html.push('<div class="ped-steps">');
+        var lastStepNum = 0;
         sec.steps.forEach(function (st, idx) {
+          var parsedStep = parseProtocolStep(st.title, lastStepNum > 0 ? (lastStepNum + 1) : (idx + 1));
+          var stepNum = parsedStep.num;
+          lastStepNum = stepNum;
           html.push(
-            '<div class="ped-step">' +
-              '<span class="ped-step-num">' + (idx + 1) + "</span>" +
-              "<div><strong>" + utils.formatInlineText(st.title || "") + "</strong>" +
-              (st.detail ? "<span>" + utils.formatInlineText(st.detail) + "</span>" : "") +
+            '<div class="ped-step" data-step-num="' + stepNum + '">' +
+              '<span class="ped-step-num' + (stepNum >= 10 ? " is-multi-digit" : "") + '" aria-hidden="true">' + stepNum + "</span>" +
+              '<div class="ped-step-content"><strong>' + utils.formatInlineText(parsedStep.title) + "</strong>" +
+              (st.detail ? '<span class="ped-step-detail">' + utils.formatInlineText(st.detail) + "</span>" : "") +
               "</div></div>"
           );
         });
@@ -721,13 +1047,14 @@
     // Interactive Workbook Exercise
     if (lesson.exercise) {
       var ex = lesson.exercise;
-      html.push('<section class="exercise-card" aria-label="Interactive Workbook Exercise">');
+      tocItems.push({ id: "lesson-exercise", label: "Workbook Exercise", isSub: true });
+      html.push('<section id="lesson-exercise" class="exercise-card" aria-label="Interactive Workbook Exercise" data-toc-anchor>');
       html.push('<div class="exercise-header">');
       html.push('<span class="exercise-badge">Workbook Exercise · Persisted Locally</span>');
       html.push('<span class="save-indicator" id="ex-save-status">Auto-saved</span>');
       html.push("</div>");
-      html.push('<h2 style="font-family:var(--font-serif);font-size:1.35rem;color:var(--text-strong);margin-bottom:6px;">' + utils.escapeHtml(ex.title || "Practice") + "</h2>");
-      if (ex.prompt) html.push('<p style="color:var(--text-muted);font-size:0.95rem;">' + utils.formatInlineText(ex.prompt) + "</p>");
+      html.push('<h2 class="exercise-title">' + utils.escapeHtml(ex.title || "Practice") + "</h2>");
+      if (ex.prompt) html.push('<p class="exercise-prompt">' + utils.formatInlineText(ex.prompt) + "</p>");
 
       html.push('<div class="exercise-fields">');
       (ex.fields || []).forEach(function (fld) {
@@ -763,7 +1090,8 @@
 
     // Key Takeaways
     if (Array.isArray(lesson.keyTakeaways) && lesson.keyTakeaways.length > 0) {
-      html.push('<section class="takeaways-card">');
+      tocItems.push({ id: "lesson-takeaways", label: "Key Takeaways", isSub: true });
+      html.push('<section id="lesson-takeaways" class="takeaways-card" data-toc-anchor>');
       html.push("<h3>Key Takeaways</h3>");
       html.push("<ul>");
       lesson.keyTakeaways.forEach(function (kt) {
@@ -773,9 +1101,16 @@
     }
 
     // Cited References
-    if (Array.isArray(lesson.citationIds) && lesson.citationIds.length > 0) {
-      html.push('<section class="lesson-refs-card">');
-      html.push('<strong style="font-size:0.9rem;color:var(--text-strong);">Research & Citations in This Lesson</strong>');
+    var hasCitations = Array.isArray(lesson.citationIds) && lesson.citationIds.length > 0;
+    if (hasCitations) {
+      tocItems.push({
+        id: "lesson-refs",
+        label: "Citations",
+        count: lesson.citationIds.length,
+        isSub: true
+      });
+      html.push('<section id="lesson-refs" class="lesson-refs-card" data-toc-anchor>');
+      html.push('<strong class="lesson-refs-heading">Research &amp; Citations in This Lesson</strong>');
       html.push('<div class="ref-chip-list">');
       lesson.citationIds.forEach(function (cid) {
         html.push(utils.formatInlineText("[[" + cid + "]]"));
@@ -784,12 +1119,13 @@
     }
 
     // Personal Study & Experiment Notes
-    html.push('<section class="notes-card">');
+    tocItems.push({ id: "lesson-notes", label: "Personal Notes", isSub: true });
+    html.push('<section id="lesson-notes" class="notes-card" data-toc-anchor>');
     html.push('<div class="exercise-header">');
-    html.push('<strong style="font-size:0.96rem;color:var(--text-strong);">Personal Study &amp; Experiment Notes</strong>');
+    html.push('<strong style="font-family:var(--font-sans-strong,var(--font-sans));font-size:var(--text-base,1.03125rem);color:var(--text-strong);">Personal Study &amp; Experiment Notes</strong>');
     html.push('<span class="save-indicator" id="note-save-status">Saved locally</span>');
     html.push("</div>");
-    html.push('<p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">Capture your self-experiment (N=1) observations and personal adaptations for your schedule, writing routine, or lab.</p>');
+    html.push('<p class="notes-card-hint">Capture your self-experiment (N=1) observations and personal adaptations for your schedule, writing routine, or lab.</p>');
     html.push(
       '<textarea class="textarea" rows="4" data-personal-note="' + utils.escapeHtml(lesson.id) + '" placeholder="Add your personal takeaways, N=1 (self-experiment) tweaks, or custom notes...">' +
         utils.escapeHtml(noteText) +
@@ -822,8 +1158,71 @@
     }
     html.push("</nav>");
 
+    html.push("</article>");
+
+    // Sticky "On This Page" Jump Rail
+    html.push('<aside class="lesson-toc-rail" aria-label="On this page">');
+    html.push('<div class="toc-rail-heading">On This Page</div>');
+    html.push('<nav aria-label="Lesson sections"><ul class="toc-rail-list">');
+    tocItems.forEach(function (item, idx) {
+      html.push(
+        '<li><a class="toc-rail-link' + (item.isSub ? " is-sub" : "") + (idx === 0 ? " is-active" : "") +
+        '" href="#' + utils.escapeHtml(item.id) + '" data-toc-target="' + utils.escapeHtml(item.id) + '">' +
+        utils.escapeHtml(item.label) +
+        (typeof item.count === "number" ? '<span class="toc-rail-count">(' + item.count + ")</span>" : "") +
+        "</a></li>"
+      );
+    });
+    html.push("</ul></nav>");
+
+    if (Array.isArray(course.toolIds) && course.toolIds.length > 0) {
+      html.push('<div class="toc-rail-group">');
+      html.push('<div class="toc-rail-heading">Linked Tools</div>');
+      html.push('<div class="toc-rail-tools">');
+      course.toolIds.forEach(function (toolId) {
+        var tObj = tCatalog.find(function (t) { return t.id === toolId; });
+        html.push(
+          '<a class="toc-rail-tool-link" href="#tools/' + encodeURIComponent(toolId) + '">' +
+          "<span>" + utils.escapeHtml(tObj ? tObj.name : toolId) + "</span>" +
+          '<span aria-hidden="true">→</span>' +
+          "</a>"
+        );
+      });
+      html.push("</div></div>");
+    }
+
+    if (hasCitations) {
+      var refMap = utils.getReferencesMap();
+      var previewCites = lesson.citationIds.slice(0, 5);
+      html.push('<div class="toc-rail-group">');
+      html.push('<div class="toc-rail-heading">Citations (' + lesson.citationIds.length + ")</div>");
+      html.push('<div class="toc-rail-tools">');
+      previewCites.forEach(function (cid) {
+        var normId = utils.normalizeRefId(cid);
+        var refObj = refMap[normId];
+        var label = refObj && refObj.shortCite ? refObj.shortCite : cid;
+        html.push(
+          '<button type="button" class="toc-rail-tool-link" data-ref="' + utils.escapeHtml(normId) + '">' +
+          "<span>" + utils.escapeHtml(label) + "</span>" +
+          '<span aria-hidden="true">↗</span>' +
+          "</button>"
+        );
+      });
+      if (lesson.citationIds.length > previewCites.length) {
+        html.push(
+          '<a class="toc-rail-link is-sub" style="margin-left:0;padding-left:4px;border-left:none;" href="#lesson-refs" data-toc-target="lesson-refs">View all ' +
+          lesson.citationIds.length + " citations →</a>"
+        );
+      }
+      html.push("</div></div>");
+    }
+
+    html.push("</aside>");
+    html.push("</div>");
     html.push("</div>");
     container.innerHTML = html.join("");
+
+    setupLessonScrollSpy(container);
   }
 
   /* ---------- Reference Library View & Slide-Over Drawer ---------- */
@@ -852,7 +1251,10 @@
     var html = [];
     html.push('<div class="view-container">');
     html.push('<div class="breadcrumbs"><a href="#overview">Overview</a><span>/</span><span>Academic References</span></div>');
-    html.push('<div class="section-head"><div><h1>Academic Reference Library</h1><p>' + refs.length + " peer-reviewed studies, meta-analyses, and foundational texts underpinning the PhD Power Trio.</p></div></div>");
+    html.push(
+      '<div class="section-head"><div><h1>Academic Reference Library</h1><p class="tabular-nums">' +
+      refs.length + " peer-reviewed studies, meta-analyses, and foundational texts underpinning the PhD Power Trio.</p></div></div>"
+    );
 
     html.push('<div class="filter-bar">');
     html.push('<input type="search" id="ref-lib-search" class="input" style="max-width:280px;" placeholder="Filter by author, framework, year..." value="' + utils.escapeHtml(refSearchQuery) + '">');
@@ -874,17 +1276,19 @@
       filtered.forEach(function (ref) {
         html.push(
           '<button type="button" class="ref-card" data-ref="' + utils.escapeHtml(ref.id) + '">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;">' +
-            '<span class="status-pill">' + utils.escapeHtml(ref.type || "study") + " · " + utils.escapeHtml(ref.year || "") + "</span>" +
-            '<div style="display:flex;gap:4px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;flex-wrap:wrap;">' +
+            '<span class="status-pill">' + utils.escapeHtml(ref.type || "study") + ' · <span class="ref-year">' + utils.escapeHtml(ref.year || "") + "</span></span>" +
+            '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
             (ref.pillars || []).map(function (pl) {
               return '<span class="pillar-badge" data-pillar="' + utils.escapeHtml(pl) + '">' + utils.escapeHtml(pl) + "</span>";
             }).join("") +
             "</div></div>" +
             "<h3>" + utils.escapeHtml(ref.title) + "</h3>" +
-            '<div class="ref-authors">' + utils.escapeHtml(ref.authors) + "</div>" +
-            (ref.framework ? '<span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--accent);">Framework: ' + utils.formatInlineText(ref.framework) + "</span>" : "") +
-            (ref.summary ? '<p class="ref-summary">' + utils.formatInlineText(ref.summary) + "</p>" : "") +
+            '<div class="ref-authors">' + utils.escapeHtml(ref.authors) +
+            (ref.year ? ' (<span class="ref-year">' + utils.escapeHtml(ref.year) + "</span>)" : "") +
+            "</div>" +
+            (ref.framework ? '<span class="ref-framework-tag">Framework: ' + utils.formatInlineText(ref.framework) + "</span>" : "") +
+            (ref.summary ? '<p class="ref-summary ref-card-prose">' + utils.formatInlineText(ref.summary) + "</p>" : "") +
             "</button>"
         );
       });
@@ -931,14 +1335,23 @@
       var citations = utils.getReferenceCitations(ref.id);
       var html = [];
       html.push('<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">');
-      html.push('<span class="status-pill">' + utils.escapeHtml(ref.type || "study") + " · " + utils.escapeHtml(ref.year || "") + "</span>");
+      html.push('<span class="status-pill">' + utils.escapeHtml(ref.type || "study") + ' · <span class="ref-year">' + utils.escapeHtml(ref.year || "") + "</span></span>");
       (ref.pillars || []).forEach(function (pl) {
         html.push('<span class="pillar-badge" data-pillar="' + utils.escapeHtml(pl) + '">' + utils.escapeHtml(pl) + "</span>");
       });
       html.push("</div>");
 
       html.push('<h2 class="ref-drawer-title">' + utils.escapeHtml(ref.title) + "</h2>");
-      html.push('<p style="font-size:0.93rem;color:var(--text-muted);"><strong>' + utils.escapeHtml(ref.authors) + "</strong> (" + utils.escapeHtml(ref.year) + "). <em>" + utils.escapeHtml(ref.venue || "") + "</em></p>");
+
+      // Scholarly hanging-indent citation entry
+      html.push(
+        '<div class="ref-citation-block">' +
+        "<strong>" + utils.escapeHtml(ref.authors) + "</strong> " +
+        '(<span class="ref-year">' + utils.escapeHtml(ref.year) + "</span>). " +
+        utils.escapeHtml(ref.title) + "." +
+        (ref.venue ? " <em>" + utils.escapeHtml(ref.venue) + "</em>." : "") +
+        "</div>"
+      );
 
       if (ref.framework) {
         html.push('<div class="ref-detail-block"><h4>Framework / Construct</h4><p><strong>' + utils.formatInlineText(ref.framework) + "</strong></p></div>");
@@ -963,13 +1376,13 @@
       if (citations.lessons.length === 0 && !citations.quickStart) {
         html.push('<p style="color:var(--text-muted);">Included in the core Power Trio bibliography.</p>');
       } else {
-        html.push('<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">');
+        html.push('<div class="ref-cited-links">');
         if (citations.quickStart) {
-          html.push('<a class="btn btn-xs" style="justify-content:flex-start;" href="#quick-start" data-close-drawer>Quick Start Guide: Walk · Work · Win →</a>');
+          html.push('<a class="btn btn-xs" href="#quick-start" data-close-drawer>Quick Start Guide: Walk · Work · Win →</a>');
         }
         citations.lessons.forEach(function (les) {
           html.push(
-            '<a class="btn btn-xs" style="justify-content:flex-start;" href="#lesson/' + encodeURIComponent(les.id) + '" data-close-drawer>' +
+            '<a class="btn btn-xs" href="#lesson/' + encodeURIComponent(les.id) + '" data-close-drawer>' +
               utils.escapeHtml((les.number ? les.number + " · " : "") + les.title) +
               " (" + utils.escapeHtml(les.pillar) + ") →</a>"
           );
@@ -1014,6 +1427,7 @@
 
   /* ---------- Main Route Render ---------- */
   function renderApp() {
+    teardownLessonScrollSpy();
     syncHeaderControls();
     renderSidebar();
 
@@ -1021,6 +1435,8 @@
     if (!viewRoot) return;
 
     var route = parseRoute();
+    updateTopbarBreadcrumb(route);
+
     if (route.view === "overview") {
       renderOverview(viewRoot);
     } else if (route.view === "quick-start") {
@@ -1034,6 +1450,8 @@
     } else {
       renderOverview(viewRoot);
     }
+
+    updateReadingProgress();
   }
 
   /* ---------- Event Wiring ---------- */
@@ -1042,6 +1460,19 @@
 
     // Global click delegation
     document.addEventListener("click", function (e) {
+      // On This Page jump-rail links (smooth scroll without breaking hash routing)
+      var tocLink = e.target.closest("[data-toc-target]");
+      if (tocLink) {
+        e.preventDefault();
+        var targetId = tocLink.getAttribute("data-toc-target");
+        var targetEl = targetId ? document.getElementById(targetId) : null;
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveTocLink(targetId);
+        }
+        return;
+      }
+
       // Citation pills & Reference cards
       var refTrigger = e.target.closest("[data-ref]");
       if (refTrigger) {
@@ -1056,9 +1487,56 @@
       }
 
       // Theme buttons
-      var themeBtn = e.target.closest("[data-theme-choice]");
+      var themeBtn = e.target.closest("button[data-theme-choice]");
       if (themeBtn) {
         PowerTrio.Store.setTheme(themeBtn.getAttribute("data-theme-choice"));
+        syncAppearanceControls();
+        return;
+      }
+
+      // Font Preset buttons (#appearance-menu)
+      var fontBtn = e.target.closest("button[data-font-preset]");
+      if (fontBtn) {
+        var preset = fontBtn.getAttribute("data-font-preset");
+        if (typeof PowerTrio.Store.setFontPreset === "function") {
+          PowerTrio.Store.setFontPreset(preset);
+        } else {
+          document.documentElement.setAttribute("data-font-preset", preset);
+        }
+        syncAppearanceControls();
+        return;
+      }
+
+      // Reading Size buttons (#appearance-menu)
+      var sizeBtn = e.target.closest("button[data-font-size]");
+      if (sizeBtn) {
+        var sz = sizeBtn.getAttribute("data-font-size");
+        if (typeof PowerTrio.Store.setFontSize === "function") {
+          PowerTrio.Store.setFontSize(sz);
+        } else {
+          document.documentElement.setAttribute("data-font-size", sz);
+        }
+        syncAppearanceControls();
+        return;
+      }
+
+      // Sidebar Expand / Collapse All Courses
+      if (e.target.closest("[data-toggle-all-courses]")) {
+        var stAll = PowerTrio.Store.getState();
+        var allCourses = PowerTrio.Store.getMergedCurriculum({
+          includeArchived: Boolean(stAll.customizeMode && stAll.showArchived)
+        });
+        var currentlyAllExpanded = allCourses.length > 0 && allCourses.every(function (c) {
+          return expandedCourses[c.id] !== false;
+        });
+        var nextExpanded = !currentlyAllExpanded;
+        allCourses.forEach(function (c) {
+          expandedCourses[c.id] = nextExpanded;
+        });
+        if (nextExpanded) {
+          collapsedModules = {};
+        }
+        renderSidebar();
         return;
       }
 
@@ -1281,13 +1759,7 @@
     // Header buttons
     var btnSidebar = document.getElementById("btn-sidebar-toggle");
     if (btnSidebar) {
-      btnSidebar.addEventListener("click", function () {
-        if (window.matchMedia("(max-width: 980px)").matches) {
-          if (shell) shell.classList.toggle("is-mobile-open");
-        } else {
-          PowerTrio.Store.toggleSidebarCollapsed();
-        }
-      });
+      btnSidebar.addEventListener("click", toggleSidebar);
     }
 
     var backdrop = document.getElementById("sidebar-backdrop");
@@ -1312,9 +1784,35 @@
       });
     }
 
-    // Workspace Popover actions
+    // Appearance Popover sync & fallback trigger alignment
+    var appearanceMenu = document.getElementById("appearance-menu");
+    var btnAppearance = document.getElementById("btn-appearance");
+    var supportsCssAnchor = Boolean(
+      window.CSS &&
+      typeof window.CSS.supports === "function" &&
+      window.CSS.supports("anchor-name", "--a") &&
+      window.CSS.supports("top", "anchor(bottom)")
+    );
+    if (appearanceMenu) {
+      appearanceMenu.addEventListener("toggle", function (e) {
+        if (e.newState === "open") {
+          syncAppearanceControls();
+          if (!supportsCssAnchor) {
+            alignPopoverToTrigger(appearanceMenu, btnAppearance);
+          }
+        }
+      });
+    }
+
+    // Workspace Popover actions & trigger alignment
     var menu = document.getElementById("workspace-menu");
+    var btnWorkspace = document.querySelector('[popovertarget="workspace-menu"]');
     if (menu) {
+      menu.addEventListener("toggle", function (e) {
+        if (e.newState === "open") {
+          alignPopoverToTrigger(menu, btnWorkspace);
+        }
+      });
       menu.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-ws-action]");
         if (!btn) return;
@@ -1329,19 +1827,66 @@
       });
     }
 
-    // Reference Drawer close handlers
+    // Reference Drawer close handlers & Global Keyboard Shortcuts
     var refClose = document.getElementById("btn-ref-drawer-close");
     if (refClose) refClose.addEventListener("click", closeReferenceDrawer);
     var refBackdrop = document.getElementById("ref-drawer-backdrop");
     if (refBackdrop) refBackdrop.addEventListener("click", closeReferenceDrawer);
+
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeReferenceDrawer();
+      if (e.key === "Escape") {
+        closeReferenceDrawer();
+        return;
+      }
+
+      if (isTypingTarget(e.target) || hasOpenDialog()) {
+        return;
+      }
+
+      var noMods = !e.metaKey && !e.ctrlKey && !e.altKey;
+
+      // "/" -> Open Search Dialog
+      if (noMods && e.key === "/") {
+        e.preventDefault();
+        if (PowerTrio.Search && typeof PowerTrio.Search.open === "function") {
+          PowerTrio.Search.open();
+        }
+        return;
+      }
+
+      // "b" -> Toggle Sidebar
+      if (noMods && (e.key === "b" || e.key === "B")) {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
+
+      // "[" or Alt+ArrowLeft -> Previous Lesson (when in lesson view)
+      var isPrevLesson = (noMods && e.key === "[") || (e.altKey && !e.metaKey && !e.ctrlKey && e.key === "ArrowLeft");
+      var isNextLesson = (noMods && e.key === "]") || (e.altKey && !e.metaKey && !e.ctrlKey && e.key === "ArrowRight");
+
+      if (isPrevLesson || isNextLesson) {
+        var route = parseRoute();
+        if (route.view !== "lesson" || !route.param) return;
+        var found = PowerTrio.Utils.findLessonById(route.param, { includeArchived: true });
+        if (!found) return;
+        var target = isPrevLesson ? found.prev : found.next;
+        if (target && target.lesson && target.lesson.id) {
+          e.preventDefault();
+          PowerTrio.Store.navigate("#lesson/" + encodeURIComponent(target.lesson.id));
+        }
+      }
     });
+
+    // Scroll progress bar & scroll-spy bottom fallback
+    window.addEventListener("scroll", scheduleReadingProgressUpdate, { passive: true });
+    window.addEventListener("resize", scheduleReadingProgressUpdate, { passive: true });
 
     // Hash routing & Store subscriptions
     window.addEventListener("hashchange", function () {
       renderApp();
       window.scrollTo({ top: 0, behavior: "instant" });
+      updateReadingProgress();
     });
 
     PowerTrio.Store.registerReferenceOpener(openReferenceDrawer);
@@ -1350,12 +1895,15 @@
     });
 
     PowerTrio.Store.onStateChange(function (reason) {
-      if (reason === "theme") {
-        syncHeaderControls();
+      if (reason === "theme" || reason === "fontPreset" || reason === "fontSize") {
+        syncAppearanceControls();
         return;
       }
       if (reason === "sidebar") {
         syncHeaderControls();
+        return;
+      }
+      if (reason === "lastLesson") {
         return;
       }
       // If we are inside #tools and only completion/workbook changed, avoid wiping tool DOM
@@ -1371,6 +1919,7 @@
   function init() {
     PowerTrio.Search.init();
     bindEvents();
+    syncAppearanceControls();
     renderApp();
   }
 

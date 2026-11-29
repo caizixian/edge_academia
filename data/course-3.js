@@ -33,7 +33,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m1-l1",
           number: "3.1",
-          title: "Habits as Your Automatic Operating System (OS) & the 250-Word Cafeteria Ritual",
+          title: "Habits as Automatic Infrastructure & the 250-Word Cafeteria Ritual",
           duration: "7 min",
           hook: "Look closely at your last Tuesday. How many of the things you did between waking up and lunch were real conscious decisions—and how many were pre-recorded scripts running on autopilot?",
           sections: [
@@ -240,7 +240,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m2-l1",
           number: "3.3",
-          title: "The Master Equation: B = MAP",
+          title: "The Master Equation: Behavior = Motivation × Ability × Prompt (B = MAP)",
           duration: "7 min",
           hook: "Once you see this three-letter formula from Stanford's Behavior Design Lab, you cannot unsee it. It explains every skipped writing block—and every midnight YouTube spiral.",
           sections: [
@@ -456,7 +456,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m3-l1",
           number: "3.5",
-          title: "Step 1: Survey Your Terrain",
+          title: "Step 1: Survey Your Terrain — Map Existing Routines & Friction Points",
           duration: "6 min",
           hook: "Trying to drop a shiny new writing habit onto a chaotic schedule without surveying your terrain first is like installing new software on a hard drive with zero free disk space.",
           sections: [
@@ -545,7 +545,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m3-l2",
           number: "3.6",
-          title: "Step 2: The Identity Rewrite",
+          title: "Step 2: The Identity Rewrite — Anchor Writing to Who You Are Becoming",
           duration: "6 min",
           hook: "If you still secretly believe 'I'm a procrastinator who only writes under panic,' no productivity app on earth will save you. You will always act in a way that matches who you think you are.",
           sections: [
@@ -662,7 +662,7 @@ window.PowerTrio.DATA.courses.push({
               heading: "Tiny Habits & Impact-vs.-Ease Selection",
               type: "science",
               paragraphs: [
-                "In BJ Fogg's **Focus Mapping** method [[ref:fogg-2019-tiny-habits]], you never pick habits solely by how impressive they look on paper. You evaluate candidate behaviors across two axes: **Impact** (how much this actually moves your scholarship and well-being) and **Feasibility / Ease** (whether you can genuinely do it on a terrible day under `B = MAP`: Behavior = Motivation + Ability + Prompt [[ref:fogg-2009-fbm]]).",
+                "In BJ Fogg's **Focus Mapping** method [[ref:fogg-2019-tiny-habits]], you never pick habits solely by how impressive they look on paper. You evaluate candidate behaviors across two axes: **Impact** (how much this actually moves your scholarship and well-being) and **Feasibility / Ease** (whether you can genuinely do it on a terrible day under **B = MAP**: Behavior = Motivation + Ability + Prompt [[ref:fogg-2009-fbm]]).",
                 "Meanwhile, Robert Boice's faculty interventions [[ref:boice-1990-professors-as-writers]] and Locke & Latham's Goal-Setting Theory [[ref:locke-2002-goal-setting]] show that clear, attainable process thresholds sustain persistence while overly steep targets trigger avoidance. That is why your writing habit needs a **50-word starter floor**."
               ],
               callout: {
@@ -761,7 +761,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m4-l1",
           number: "3.8",
-          title: "Step 4: Loopcraft & Habit Stacking",
+          title: "Step 4: Loopcraft & Habit Stacking — Attach Writing to Existing Daily Anchors",
           duration: "7 min",
           hook: "Do you want to know how a single morning cup of coffee quietly turned into 100 consecutive pushups? Not willpower. Just one sentence of Loopcraft.",
           sections: [
@@ -909,7 +909,7 @@ window.PowerTrio.DATA.courses.push({
                 },
                 {
                   title: "Weekly & Monthly Check-In Protocol",
-                  detail: "Every Friday (10 min) in your Weekly Focus Planner: score how many weekday focus blocks you completed (`___ / 5` weekdays—hitting 4–5/5 without guilt keeps momentum sustainable), celebrate one headline win, and write one forward sentence for next week. Every 4 weeks: look back at a month of logged wins so your confidence has receipts."
+                  detail: "Every Friday (10 min) in your Weekly Focus Planner: score how many weekday focus blocks you completed (**___ / 5** weekdays—hitting 4–5/5 without guilt keeps momentum sustainable), celebrate one headline win, and write one forward sentence for next week. Every 4 weeks: look back at a month of logged wins so your confidence has receipts."
                 }
               ]
             },
@@ -1087,7 +1087,7 @@ window.PowerTrio.DATA.courses.push({
               type: "science",
               paragraphs: [
                 "Albert Bandura's **Self-Efficacy Theory** [[ref:bandura-1977-self-efficacy]], [[ref:bandura-1997-self-efficacy]] shows that belief in your capability to execute specific tasks governs persistence, effort, and stress resilience—and that **personal mastery experiences** (documented wins) are the #1 source of self-efficacy, far stronger than empty pep talks.",
-                "Meanwhile, Clance and Imes [[ref:clance-1978-impostor]] defined the **Impostor Phenomenon**, where high achievers credit wins to luck and blame setbacks on permanent incompetence. Systematic reviews confirm how widespread this is: Bravata et al. (2020) documented prevalence ranging from **9% to 82%** across 62 studies depending on screening tool and cutoff, often clustering high in student and academic cohorts [[ref:bravata-2020-impostor-review]], while Salari et al. (2025) reported a **62%** pooled prevalence across 30 studies (`N = 11,483`) of trainees and providers [[ref:salari-2025-impostor]]. Generic cheerleading fails researchers because it lacks evidence; **Dialectical ('Both/And') reframing** [[ref:linehan-1993-dbt]] plus an objective evidence audit actually restores agency."
+                "Meanwhile, Clance and Imes [[ref:clance-1978-impostor]] defined the **Impostor Phenomenon**, where high achievers credit wins to luck and blame setbacks on permanent incompetence. Systematic reviews confirm how widespread this is: Bravata et al. (2020) documented prevalence ranging from **9% to 82%** across 62 studies depending on screening tool and cutoff, often clustering high in student and academic cohorts [[ref:bravata-2020-impostor-review]], while Salari et al. (2025) reported a **62%** pooled prevalence across 30 studies (*N* = 11,483) of trainees and providers [[ref:salari-2025-impostor]]. Generic cheerleading fails researchers because it lacks evidence; **Dialectical ('Both/And') reframing** [[ref:linehan-1993-dbt]] plus an objective evidence audit actually restores agency."
               ],
               callout: {
                 label: "Interactive Tool: Imposter Reset Protocol",
@@ -1279,7 +1279,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m6-l1",
           number: "3.13",
-          title: "Protocols 1–2: Remove the Prompt & Break the 5-Link Chain",
+          title: "Protocols 1–2: Remove the Prompt & Break the Habit Chain",
           duration: "7 min",
           hook: "Trying to 'resist' a smartphone sitting face-up beside your keyboard while writing a tough paragraph is like trying to diet while holding an open box of warm donuts. Stop negotiating with the trigger.",
           sections: [
@@ -1288,7 +1288,7 @@ window.PowerTrio.DATA.courses.push({
               type: "reality",
               paragraphs: [
                 "Most academics try to quit bad habits at the very end of the chain—right when their hand is already reaching for Slack, social media, or the snack drawer. By then, the cue already fired.",
-                "Remember `B = MAP` (*Behavior = Motivation + Ability + Prompt*) [[ref:fogg-2009-fbm]]: remove the **Prompt (P)** or spike the friction so **Ability (A)** collapses, and the bad habit simply cannot execute. Zero willpower required."
+                "Remember **B = MAP** (*Behavior = Motivation + Ability + Prompt*) [[ref:fogg-2009-fbm]]: remove the **Prompt (P)** or spike the friction so **Ability (A)** collapses, and the bad habit simply cannot execute. Zero willpower required."
               ]
             },
             {
@@ -1508,7 +1508,7 @@ window.PowerTrio.DATA.courses.push({
                 },
                 {
                   title: "2. Check Behavior Friction (B = MAP)",
-                  detail: "Under BJ Fogg's Behavior Model (`B = MAP`: Behavior = Motivation + Ability + Prompt) [[ref:fogg-2009-fbm]], did the floor silently creep back up from 50 words to 'finish whole section'? Shrink it back down until starting feels effortless again."
+                  detail: "Under BJ Fogg's Behavior Model (**B = MAP**: Behavior = Motivation + Ability + Prompt) [[ref:fogg-2009-fbm]], did the floor silently creep back up from 50 words to 'finish whole section'? Shrink it back down until starting feels effortless again."
                 },
                 {
                   title: "3. Check the Prompt Stability",
@@ -1580,7 +1580,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c3-m7-l2",
           number: "3.16",
-          title: "Top 10 Mistakes in Behavior Change & Power Trio Operating System (OS) Integration (1 + 1 + 1 = 4)",
+          title: "Top 10 Behavior-Change Mistakes & Running the Full Power Trio OS",
           duration: "9 min",
           hook: "Here is the capstone filter that keeps you out of the traps almost every smart academic falls into—and shows how Direction, Execution, and Automation fuse into one unstoppable operating system.",
           sections: [
@@ -1617,7 +1617,7 @@ window.PowerTrio.DATA.courses.push({
                 "Now zoom out and look at the entire **PhD Power Trio Academic Operating System (OS)**. Each subsystem solves one specific failure mode, and together they multiply each other:",
                 "- **Direction (*The 12-Week Paper System*):** Eliminates Q3 (Urgent, Not Important busywork) and Q4 (Not Urgent, Not Important distraction) drift via **Power Audit**, picks ONE 12-week **SMARTER** North Star goal (*Specific, Measurable, Achievable, Relevant, Time-bound*, plus Pleasure/Pain emotional anchors), and automates daily obstacle handling with **MCII** (Mental Contrasting with Implementation Intentions) and **WOOP** (Wish, Outcome, Obstacle, Plan) in **LaunchPad** [[ref:oettingen-2014-woop]].",
                 "- **Execution (*The Focus Reset*):** Repairs your 5 Focus Factors (Biology, Psychology, Environment, Behavior, Social) via **Focus Radar** and protects bounded 90-minute Power Blocks so Parkinson's Law [[ref:parkinson-1955-law]], [[ref:bryan-1967-parkinson]] works *for* you instead of letting tasks sprawl all day.",
-                "- **Automation (*The Writing Habit*):** Eliminates daily decision fatigue using `B = MAP` (*Behavior = Motivation + Ability + Prompt*), 50-word floors, Habit Stacking, **Gains Journal** [[ref:amabile-2011-progress-principle]], and bad-habit protocols—supported by the cross-cutting **Resilience** tools (**MindFlip** and **Imposter Reset Protocol**)."
+                "- **Automation (*The Writing Habit*):** Eliminates daily decision fatigue using **B = MAP** (*Behavior = Motivation + Ability + Prompt*), 50-word floors, Habit Stacking, **Gains Journal** [[ref:amabile-2011-progress-principle]], and bad-habit protocols—supported by the cross-cutting **Resilience** tools (**MindFlip** and **Imposter Reset Protocol**)."
               ]
             },
             {
@@ -1653,7 +1653,7 @@ window.PowerTrio.DATA.courses.push({
               heading: "One Complete Week Running All Three Subsystems",
               type: "example",
               paragraphs: [
-                "Hannah, an applied-economics postdoc, kicked off her 12-week cycle with a Sunday **Power Audit** (spotting 11 hours of Q3 meeting sprawl) and locked one **LaunchPad** SMARTER goal: submit her revision by Week 12. Monday through Friday she ran **Walk · Work · Win**: a 20-minute phoneless walk, a 2-minute WOOP check, and a 50-word starter floor stacked after coffee that carried into a 90-minute Power Block before email. When Reviewer 2 anxiety spiked Wednesday, five minutes in **Imposter Reset Protocol** got her back to the keyboard, and her 2-minute **Gains Journal** entry each evening built the receipts for Friday's `4 / 5` weekday review."
+                "Hannah, an applied-economics postdoc, kicked off her 12-week cycle with a Sunday **Power Audit** (spotting 11 hours of Q3 meeting sprawl) and locked one **LaunchPad** SMARTER goal: submit her revision by Week 12. Monday through Friday she ran **Walk · Work · Win**: a 20-minute phoneless walk, a 2-minute WOOP check, and a 50-word starter floor stacked after coffee that carried into a 90-minute Power Block before email. When Reviewer 2 anxiety spiked Wednesday, five minutes in **Imposter Reset Protocol** got her back to the keyboard, and her 2-minute **Gains Journal** entry each evening built the receipts for Friday's **4 / 5** weekday review."
               ]
             }
           ],

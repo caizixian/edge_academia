@@ -22,37 +22,51 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  var VALID_THEMES = ["light", "paper", "dark"];
+  var VALID_FONT_PRESETS = ["equity", "valkyrie", "heliotrope", "century"];
+  var VALID_FONT_SIZES = ["compact", "default", "large"];
+
+  var DEFAULT_STATE = {
+    version: 1,
+    theme: "paper",
+    fontPreset: "equity",
+    fontSize: "default",
+    lastVisitedLessonId: null,
+    sidebarCollapsed: false,
+    customizeMode: false,
+    showArchived: false,
+    completedLessons: {},
+    exerciseAnswers: {},
+    personalNotes: {},
+    workbookChecks: {},
+    customizations: {
+      courseEdits: {},
+      moduleEdits: {},
+      lessonEdits: {},
+      hiddenLessons: {},
+      hiddenModules: {},
+      addedModules: {},
+      addedLessons: {},
+      moduleOrder: {},
+      lessonOrder: {}
+    },
+    tools: {}
+  };
+
   function createDefaultState() {
-    return {
-      version: 1,
-      theme: "paper",
-      sidebarCollapsed: false,
-      customizeMode: false,
-      showArchived: false,
-      completedLessons: {},
-      exerciseAnswers: {},
-      personalNotes: {},
-      workbookChecks: {},
-      customizations: {
-        courseEdits: {},
-        moduleEdits: {},
-        lessonEdits: {},
-        hiddenLessons: {},
-        hiddenModules: {},
-        addedModules: {},
-        addedLessons: {},
-        moduleOrder: {},
-        lessonOrder: {}
-      },
-      tools: {}
-    };
+    return deepClone(DEFAULT_STATE);
   }
 
-  function mergeWithDefaults(raw) {
+  function normalizeState(raw) {
     var base = createDefaultState();
     if (!raw || typeof raw !== "object") return base;
 
-    base.theme = ["light", "paper", "dark"].indexOf(raw.theme) !== -1 ? raw.theme : base.theme;
+    base.theme = VALID_THEMES.indexOf(raw.theme) !== -1 ? raw.theme : base.theme;
+    base.fontPreset = VALID_FONT_PRESETS.indexOf(raw.fontPreset) !== -1 ? raw.fontPreset : base.fontPreset;
+    base.fontSize = VALID_FONT_SIZES.indexOf(raw.fontSize) !== -1 ? raw.fontSize : base.fontSize;
+    base.lastVisitedLessonId = (typeof raw.lastVisitedLessonId === "string" && raw.lastVisitedLessonId.trim() !== "")
+      ? raw.lastVisitedLessonId.trim()
+      : null;
     base.sidebarCollapsed = Boolean(raw.sidebarCollapsed);
     base.customizeMode = Boolean(raw.customizeMode);
     base.showArchived = Boolean(raw.showArchived);
@@ -79,11 +93,15 @@
     return base;
   }
 
+  function mergeWithDefaults(raw) {
+    return normalizeState(raw);
+  }
+
   function loadState() {
     try {
       var rawStr = window.localStorage.getItem(STORAGE_KEY);
       if (!rawStr) return createDefaultState();
-      return mergeWithDefaults(JSON.parse(rawStr));
+      return normalizeState(JSON.parse(rawStr));
     } catch (_err) {
       return createDefaultState();
     }
@@ -114,12 +132,30 @@
   }
 
   function applyTheme(themeName) {
-    var valid = ["light", "paper", "dark"].indexOf(themeName) !== -1 ? themeName : "paper";
-    document.documentElement.setAttribute("data-theme", valid);
+    var valid = VALID_THEMES.indexOf(themeName) !== -1 ? themeName : "paper";
+    document.documentElement.dataset.theme = valid;
     return valid;
   }
 
-  applyTheme(state.theme);
+  function applyFontPreset(preset) {
+    var valid = VALID_FONT_PRESETS.indexOf(preset) !== -1 ? preset : "equity";
+    document.documentElement.dataset.fontPreset = valid;
+    return valid;
+  }
+
+  function applyFontSize(size) {
+    var valid = VALID_FONT_SIZES.indexOf(size) !== -1 ? size : "default";
+    document.documentElement.dataset.fontSize = valid;
+    return valid;
+  }
+
+  function applyAppearance(s) {
+    applyTheme(s.theme);
+    applyFontPreset(s.fontPreset);
+    applyFontSize(s.fontSize);
+  }
+
+  applyAppearance(state);
 
   /* ---------- Utilities ---------- */
   function escapeHtml(str) {
@@ -397,6 +433,30 @@
       emitChange("theme");
     },
 
+    setFontPreset: function (preset) {
+      state.fontPreset = applyFontPreset(preset);
+      emitChange("fontPreset");
+      return state.fontPreset;
+    },
+
+    setFontSize: function (size) {
+      state.fontSize = applyFontSize(size);
+      emitChange("fontSize");
+      return state.fontSize;
+    },
+
+    setLastLesson: function (id) {
+      var next = (typeof id === "string" && id.trim() !== "") ? id.trim() : null;
+      if (state.lastVisitedLessonId === next) return next;
+      state.lastVisitedLessonId = next;
+      saveState();
+      return next;
+    },
+
+    getLastLesson: function () {
+      return state.lastVisitedLessonId || null;
+    },
+
     toggleSidebarCollapsed: function () {
       state.sidebarCollapsed = !state.sidebarCollapsed;
       emitChange("sidebar");
@@ -460,8 +520,8 @@
     },
 
     replaceState: function (importedState) {
-      state = mergeWithDefaults(importedState);
-      applyTheme(state.theme);
+      state = normalizeState(importedState);
+      applyAppearance(state);
       emitChange("import");
     },
 

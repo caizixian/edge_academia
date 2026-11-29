@@ -12,7 +12,7 @@ window.PowerTrio.DATA.courses.push({
   overview: [
     "Knowing *what* to work on (Direction) solves only half the problem. Plenty of academics know their paper deadline, open their laptop at 8:30 AM with fresh coffee, and still watch four hours evaporate into inbox triage, Slack threads, Zotero tidying, and twenty fragmented minutes of staring at an Introduction.",
     "You aren't lazy, and you don't need another productivity app or a 10-hour grind day. Academic Suffering Culture tells you that exhaustion proves seriousness. The research says the opposite: deep scholarship depends on protecting one 90-minute **Power Block** of distraction-free cognition [[ref:newport-2016-deep-work]]—and eliminating the **attention residue** [[ref:leroy-2009-attention-residue]], **~23-minute interruption recovery cost** [[ref:mark-2005-interruption-cost]], and **speed-vs-stress switching penalties** [[ref:mark-2008-interrupted-work]] that quietly shred your working memory.",
-    "**The Focus Reset** rebuilds your Execution subsystem from the ground up across the **Five Factors of Focus**: **Biology** (sleep, energy rhythms, Non-Sleep Deep Rest [NSDR], light, caffeine + L-theanine) [[ref:lim-2010-sleep-deprivation]], **Psychology** (pen-and-paper journaling, 20–45 minute phoneless walks, task chunking, unsticking), **Environment** (the ~70 dB [decibels] Coffee Shop Effect, sound, lighting, clutter, nature), **Behavior** (BJ Fogg's `B = MAP` [Behavior = Motivation + Ability + Prompt] formula, phone exile, self-interruption capture, trigger prompts) [[ref:fogg-2009-fbm]], and **Social** (protecting Power Blocks, saying no without guilt, managing upward, beating workplace FoMO [Fear of Missing Out]). Paired with **Focus Radar**, you turn vague frustration into measurable weekly N=1 (single-person) experiments."
+    "**The Focus Reset** rebuilds your Execution subsystem from the ground up across the **Five Factors of Focus**: **Biology** (sleep, energy rhythms, Non-Sleep Deep Rest [NSDR], light, caffeine + L-theanine) [[ref:lim-2010-sleep-deprivation]], **Psychology** (pen-and-paper journaling, 20–45 minute phoneless walks, task chunking, unsticking), **Environment** (the ~70 dB [decibels] Coffee Shop Effect, sound, lighting, clutter, nature), **Behavior** (BJ Fogg's **B = MAP** [Behavior = Motivation + Ability + Prompt] formula, phone exile, self-interruption capture, trigger prompts) [[ref:fogg-2009-fbm]], and **Social** (protecting Power Blocks, saying no without guilt, managing upward, beating workplace FoMO [Fear of Missing Out]). Paired with **Focus Radar**, you turn vague frustration into measurable weekly N=1 (single-person) experiments."
   ].join("\n\n"),
   keyOutcomes: [
     "Diagnose exactly where your concentration breaks down across the 5 Factors of Focus using Focus Radar (0–30 / 0–100% Academic Focus Score).",
@@ -166,7 +166,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c2-m2-l1",
           number: "2.2",
-          title: "Biology First: Sleep, Energy Rhythms, NSDR & Chemical Priming",
+          title: "Biology First: Sleep, Energy Rhythms, Deep Rest (NSDR) & Caffeine Priming",
           duration: "12 min",
           hook: "Low energy is a master of disguise. It doesn't announce itself as \"mild adenosine accumulation and circadian misalignment.\" It whispers: \"You're lazy. Everyone else in the lab writes faster than you. Maybe you aren't cut out for this.\" Before you diagnose a character flaw, check the hardware.",
           sections: [
@@ -545,7 +545,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c2-m5-l1",
           number: "2.5",
-          title: "B = MAP for Focus: Kill Phone Brain-Drain, Capture Self-Interruptions & Automate Triggers",
+          title: "Behavior Design (B = MAP): Kill Phone Drain, Capture Distractions & Automate Triggers",
           duration: "11 min",
           hook: "Try this uncomfortable truth: put your smartphone face-down on your desk, completely on Do Not Disturb, while you write. Not a single notification fires. You feel disciplined. Yet controlled cognitive testing shows your working memory is measurably worse than if that phone were sitting in another room. You don't have a willpower problem—you have a behavioral design problem.",
           sections: [
@@ -561,7 +561,7 @@ window.PowerTrio.DATA.courses.push({
               heading: "B = MAP, Smartphone Brain-Drain & Implementation Intentions",
               type: "science",
               paragraphs: [
-                "**Every focus lapse obeys one equation.** Stanford researcher **BJ Fogg** formalized the **Fogg Behavior Model (`B = MAP`)** [[ref:fogg-2009-fbm]] [[ref:fogg-2019-tiny-habits]]: any behavior (**B**) happens if and only if **Motivation (M)**, **Ability (A)** (simplicity / low friction), and a **Prompt (P)** converge at the exact same moment. When you fail to start deep writing, it's rarely low motivation—the task feels too big (**low Ability**) or you have no clear start cue (**missing Prompt**). Conversely, when you scroll your phone mid-sentence, the phone is inches away (**maximal Ability**) and buzzing or glowing (**constant Prompt**).",
+                "**Every focus lapse obeys one equation.** Stanford researcher **BJ Fogg** formalized the **Fogg Behavior Model (B = MAP)** [[ref:fogg-2009-fbm]] [[ref:fogg-2019-tiny-habits]]: any behavior (**B**) happens if and only if **Motivation (M)**, **Ability (A)** (simplicity / low friction), and a **Prompt (P)** converge at the exact same moment. When you fail to start deep writing, it's rarely low motivation—the task feels too big (**low Ability**) or you have no clear start cue (**missing Prompt**). Conversely, when you scroll your phone mid-sentence, the phone is inches away (**maximal Ability**) and buzzing or glowing (**constant Prompt**).",
                 "**\"Face-down on silent\" still drains your IQ.** In a striking experiment by **Adrian Ward et al. (2017)** [[ref:ward-2017-brain-drain]], participants completed working-memory and fluid-intelligence tests with smartphones placed either **on the desk** (face-down, silent), **in a pocket/bag**, or **in another room**. Those whose phones were **in another room** significantly outperformed both the pocket/bag and desk groups—even when phones were turned completely off! The mere physical presence of your own smartphone forces your brain to expend unconscious attentional inhibition just *not* picking it up.",
                 "**Pre-committed If–Then prompts automate protection.** **Gollwitzer & Sheeran's (2006)** meta-analysis across **94 tests** [[ref:gollwitzer-2006-meta]] found a medium-to-large **Cohen's *d* = 0.65** boost to goal attainment from **implementation intentions** (*\"If situation Y occurs, then I will do Z\"*) [[ref:gollwitzer-1999-implementation]]. When you pre-wire a start trigger and an interruption rule, your brain delegates execution to the environment instead of debating with itself."
               ]
@@ -570,7 +570,7 @@ window.PowerTrio.DATA.courses.push({
               heading: "The Four-Part Behavioral Focus Protocol",
               type: "protocol",
               paragraphs: [
-                "Use `B = MAP` in both directions: make deep work ridiculously easy and prompted, and make distraction physically awkward and unprompted."
+                "Use **B = MAP** in both directions: make deep work ridiculously easy and prompted, and make distraction physically awkward and unprompted."
               ],
               steps: [
                 {
@@ -596,7 +596,7 @@ window.PowerTrio.DATA.courses.push({
               type: "example",
               paragraphs: [
                 "**Sofia (a 2nd-year PhD candidate in economics)** kept her phone face-down beside her mouse and constantly opened X/Twitter whenever RStudio took 20 seconds to run a regression. Her Behavior score on Focus Radar was **1.7/6**.",
-                "She applied `B = MAP` with zero reliance on grit: (1) put her phone inside her kitchen backpack before sitting down at 08:30; (2) put a yellow notepad beside her keyboard as a Self-Interruption Capture Sheet (catching **14 random urges** on Day 1 without opening a single tab, dropping to **3 urges** by Day 5); (3) linked her start prompt to *\"After I set down my mug, I open Section 3 and run a 45-minute block on one table.\"* Within two weeks she completed 5/5 weekday Power Blocks and raised her Behavior score to **5.2/6**."
+                "She applied **B = MAP** with zero reliance on grit: (1) put her phone inside her kitchen backpack before sitting down at 08:30; (2) put a yellow notepad beside her keyboard as a Self-Interruption Capture Sheet (catching **14 random urges** on Day 1 without opening a single tab, dropping to **3 urges** by Day 5); (3) linked her start prompt to *\"After I set down my mug, I open Section 3 and run a 45-minute block on one table.\"* Within two weeks she completed 5/5 weekday Power Blocks and raised her Behavior score to **5.2/6**."
               ]
             },
             {
@@ -608,7 +608,7 @@ window.PowerTrio.DATA.courses.push({
               bullets: [
                 "**Leaving your phone \"in your pocket on silent\":** Ward et al. (2017) proved pocket proximity still degrades working memory compared to another room [[ref:ward-2017-brain-drain]].",
                 "**Trying to suppress urges silently:** Fighting a thought burns willpower; writing it in 3 words on paper lets your brain release it cleanly.",
-                "**Sitting down without a micro-deliverable:** \"Work on paper\" has near-zero `Ability`. Name a tiny, specific output (\"draft 150 words of Section 2.1\") before starting the timer."
+                "**Sitting down without a micro-deliverable:** \"Work on paper\" has near-zero *Ability*. Name a tiny, specific output (\"draft 150 words of Section 2.1\") before starting the timer."
               ]
             }
           ],
@@ -664,7 +664,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c2-m6-l1",
           number: "2.6",
-          title: "Social Focus: Protecting Power Blocks, Saying No & Managing Upward",
+          title: "Protect Your Hours: Saying No Without Guilt & Managing Upward",
           duration: "12 min",
           hook: "You slept eight hours, walked without your phone, tidied your desk, and parked your iPhone in the kitchen. At 09:14 AM a lab mate taps your shoulder: \"Got two minutes?\" Five minutes later Teams chimes: \"Quick question before the 11 AM meeting?\" You feel a jolt of anxiety about looking unhelpful, drop your manuscript, and kiss the morning goodbye. Welcome to the Social factor.",
           sections: [
@@ -785,7 +785,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c2-m7-l1",
           number: "2.7",
-          title: "Score It, Run N=1 Experiments & Compound Into Daily Output",
+          title: "Score Your Focus Radar, Run Weekly Self-Experiments & Compound Daily Output",
           duration: "8 min",
           hook: "Listen: watching a focus course feels productive on Sunday afternoon. By Wednesday morning, Reviewer 2 drops a 14-point critique, you sleep five hours, and you're back to firefighting email with your phone beside your trackpad. Information without instrumentation evaporates. Here is the 10-minute weekly loop that turns these five factors into permanent academic output.",
           sections: [
@@ -815,19 +815,19 @@ window.PowerTrio.DATA.courses.push({
               steps: [
                 {
                   title: "Retake Focus Radar every 7–14 days",
-                  detail: "Score all 15 items (1–10) to generate your 5-factor profile (`0.0–6.0` each) and Academic Focus Score (`0–30` / `0–100%`). Read your band (`0–10` Rebuild, `11–18` Gaps, `19–24` Solid, `25–30` Strong) as neutral telemetry—never a moral grade."
+                  detail: "Score all 15 items (1–10) to generate your 5-factor profile (**0.0–6.0** each) and Academic Focus Score (**0–30** / **0–100%**). Read your band (**0–10** Rebuild, **11–18** Gaps, **19–24** Solid, **25–30** Strong) as neutral telemetry—never a moral grade."
                 },
                 {
                   title: "Design ONE N=1 (single-person) Focus Experiment per week",
-                  detail: "Look at your single lowest factor (`Needs attention` `0.0–2.0` first). Pick one concrete protocol from Modules 2–6 to test for 5 weekdays. Keep everything else steady so you actually learn what moves *your* score."
+                  detail: "Look at your single lowest factor (*Needs attention*, **0.0–2.0** first). Pick one concrete protocol from Modules 2–6 to test for 5 weekdays. Keep everything else steady so you actually learn what moves *your* score."
                 },
                 {
                   title: "Log daily Walk · Work · Win + a 1–10 session rating",
-                  detail: "Use the 7-day **Walk · Work · Win (WWW)** tracker (`Walked? | Power Block done? | 3 wins logged?`) alongside the 5-weekday **Weekly Focus Planner**, and jot a 1–10 focus rating for each weekday Power Block on paper. In the 7-day WWW loop, **5/7 days beats burning out by Wednesday**."
+                  detail: "Use the 7-day **Walk · Work · Win (WWW)** tracker (*Walked? · Power Block done? · 3 wins logged?*) alongside the 5-weekday **Weekly Focus Planner**, and jot a 1–10 focus rating for each weekday Power Block on paper. In the 7-day WWW loop, **5/7 days beats burning out by Wednesday**."
                 },
                 {
                   title: "Run the 10-minute Friday Review & bridge to The Writing Habit",
-                  detail: "Count your completed weekday Power Blocks (`__/5` in the Weekly Focus Planner, aiming for 4–5/5 without guilt), celebrate concrete wins [[ref:sullivan-2021-gap-gain]], record what raised or lowered focus this week, and set next week's North Star + #1 distraction shield. Once your Power Block runs reliably, **The Writing Habit** (the Automation subsystem) automates it with zero willpower."
+                  detail: "Count your completed weekday Power Blocks (**__/5** in the Weekly Focus Planner, aiming for 4–5/5 without guilt), celebrate concrete wins [[ref:sullivan-2021-gap-gain]], record what raised or lowered focus this week, and set next week's North Star + #1 distraction shield. Once your Power Block runs reliably, **The Writing Habit** (the Automation subsystem) automates it with zero willpower."
                 }
               ]
             },
@@ -835,7 +835,7 @@ window.PowerTrio.DATA.courses.push({
               heading: "In Practice: Eight Weeks of Sequential N=1 Focus Experiments",
               type: "example",
               paragraphs: [
-                "**Soren (a 2nd-year PhD candidate in mixed-methods human–computer interaction)** started with a Focus Radar baseline of **12/30 (40%)** (`Biology: 2.0`, `Psychology: 2.2`, `Environment: 3.1`, `Behavior: 1.8`, `Social: 2.9`). Instead of burning out on a total life overhaul, he ran four clean 2-week N=1 sprints:",
+                "**Soren (a 2nd-year PhD candidate in mixed-methods human–computer interaction)** started with a Focus Radar baseline of **12/30 (40%)** (*Biology: 2.0*, *Psychology: 2.2*, *Environment: 3.1*, *Behavior: 1.8*, *Social: 2.9*). Instead of burning out on a total life overhaul, he ran four clean 2-week N=1 sprints:",
                 "**Weeks 1–2 (Behavior):** Phone locked in hallway bag + Self-Interruption Capture Sheet → Behavior climbed from **1.8 to 4.6**. **Weeks 3–4 (Social):** Sent the upward-alignment email to his supervisor protecting 08:30–10:00 → Social climbed from **2.9 to 4.9**. **Weeks 5–6 (Biology):** 7.5h sleep anchor + 12-min NSDR after lunch → Biology climbed from **2.0 to 4.7**. **Weeks 7–8 (Psychology):** 20-min phoneless walk + 5-min paper dump → Psychology climbed from **2.2 to 4.8**.",
                 "At Week 8 his Focus Radar hit **22/30 (73%)**, and he submitted his third dissertation paper two weeks before his department deadline—working 38 hours a week instead of 55."
               ]

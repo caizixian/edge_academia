@@ -29,7 +29,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m0-l1",
           number: "1.0",
-          title: "The Academic Operating System & The N=1 Protocol",
+          title: "Escape Academic Suffering Culture: Three Subsystems & Self-Experiments (N=1)",
           duration: "8 min",
           hook:
             "You open your laptop at 8 AM with coffee and good intentions. By noon you've cleared your inbox, answered three Slack pings from co-authors, sat through a department update that could have been two bullet points, and stared at your manuscript for 20 minutes without writing a sentence. By Friday night you're exhausted, guilty, and promising yourself you'll 'really focus' on Monday. Sound familiar? Here is the truth nobody in your department tells you: you are not broken. Your operating system is.",
@@ -156,7 +156,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m1-l1",
           number: "1.1",
-          title: "How to take advice",
+          title: "Shut Down the Advice Buffet: Filter Tactics Like a Scientist & Test One Lever",
           duration: "7 min",
           hook:
             "Every time you feel behind on a paper, you probably do what we all do: open another browser tab. One post says wake up at 5 AM and write 1,000 words before dawn. Your supervisor says 'just read more widely.' A podcast host swears by two-hour cold plunges and zero-carb lunches. Ten tabs later, you haven't written a word—you're just exhausted from comparing your messy Tuesday to twenty strangers' highlight reels.",
@@ -273,7 +273,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m2-l1",
           number: "1.2",
-          title: "Open minds and systems",
+          title: "See Your Week as an Input–Output System: Connect Sleep, Focus & Drafts",
           duration: "8 min",
           hook:
             "Ask a PhD candidate why last week went badly and they'll tell you a personality story: 'I was lazy,' 'I had no motivation,' or 'I'm just terrible at estimating.' Ask an engineer why a pipeline dropped throughput and they look at inputs, bottlenecks, and noise. Until you look at your research week as an input–output system, every bad Friday feels like a moral verdict instead of a diagnostic clue.",
@@ -392,7 +392,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m3-l1",
           number: "1.3",
-          title: "The Power Audit",
+          title: "The Academic Eisenhower Matrix: Spot Time Leaks & Reclaim Deep-Work Hours",
           duration: "9 min",
           hook:
             "Every academic tells me the same thing: 'Simo, I'm working 45 to 55 hours a week, and my papers still aren't moving.' Then they spend five minutes filling out the Power Audit—our academic rebuild of the Eisenhower Matrix—and stare at the stacked bar in shock. Most weeks, less than 15% of their hours landed on the work that actually decides their career. No wonder they feel exhausted and behind at the exact same time.",
@@ -452,7 +452,7 @@ window.PowerTrio.DATA.courses.push({
               type: "example",
               paragraphs: [
                 "Dr. Daniel, a first-year assistant professor, logged a 48-hour week into Power Audit: **14h in Q1** (rushed lecture slides and overdue peer reviews), **6h in Q2** (12.5%—barely touching his flagship R01 major research grant paper), **21h in Q3** (committee chatter, unscheduled student drop-ins, Slack), and **7h in Q4** (social media + email over-polishing).",
-                "Notice the Reality Check math: 25% of `(21 + 7) = 7.0 hours` reclaimed per week—taking his Q2 deep work from **6h to 13h/week**, or **364 extra hours of meaningful research per year** without working one minute past 5 PM. He didn't need more hustle; he needed to stop treating every Q3 ping as a 911 call."
+                "Notice the Reality Check math: 25% of **(21 + 7) = 7.0 hours** reclaimed per week—taking his Q2 deep work from **6h to 13h/week**, or **364 extra hours of meaningful research per year** without working one minute past 5 PM. He didn't need more hustle; he needed to stop treating every Q3 ping as a 911 call."
               ]
             },
             {
@@ -513,7 +513,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m4-l1",
           number: "1.4",
-          title: "Three questions that create time",
+          title: "Subtract Low-Leverage Noise, Protect Power Blocks & Build a Repeatable Floor",
           duration: "9 min",
           hook:
             "Once you see your Power Audit numbers, the next mistake is trying to squeeze 90 minutes of deep writing onto an already full 45-hour week. That doesn't create time—it creates Tuesday burnout. Time in academia isn't 'found' by optimizing your calendar font. It's created by subtraction, box sizing, and defining a week you can actually repeat when life gets messy.",
@@ -635,7 +635,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m5-l1",
           number: "1.5",
-          title: "The North Star goal",
+          title: "Magnetic 12-Week Goals: Turn Vague Ambitions into One Unmistakable Deliverable",
           duration: "9 min",
           hook:
             "Look at most academics' goal lists: 'Make good progress on my dissertation,' 'Publish more this year,' 'Finish analysis.' Now imagine sitting down at 8:30 AM on Monday with 'Make good progress on my dissertation' staring back at you. What does your brain do? It freezes, senses ambiguity, and opens your inbox for a quick hit of clear, solvable tasks. Ambiguity is the silent fuel of procrastination.",
@@ -759,7 +759,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m6-l1",
           number: "1.6",
-          title: "Emotional juice",
+          title: "SMARTER (SMART+) Goals: Anchor Both the Pleasure of Winning & Cost of Drifting",
           duration: "8 min",
           hook:
             "Here is a dirty secret about SMART goals: almost every burnt-out PhD has written a perfectly logical, measurable, time-bound goal on a sticky note... and ignored it by Thursday. Why? Because your prefrontal cortex understands logic, while the part of your brain that actually drags you away from morning email toward a scary blank page runs on emotion. Without emotional juice, a SMART goal is just homework.",
@@ -875,7 +875,7 @@ window.PowerTrio.DATA.courses.push({
         {
           id: "c1-m7-l1",
           number: "1.7",
-          title: "The MCII engine",
+          title: "Mental Contrasting, Weekly Planning, Daily WOOP & Monthly Evidence Check-Ins",
           duration: "12 min",
           hook:
             "Now you have a 12-week North Star and real emotional fuel behind it. Here is the moment where most goal systems fall apart: Tuesday at 8:37 AM when an unexpected reviewer email lands, your code throws a cryptic error, or you feel foggy and think 'Maybe I'll just check Slack for five minutes first.' Willpower won't save you in that split second. Pre-compiled if–then circuitry will.",
@@ -892,13 +892,13 @@ window.PowerTrio.DATA.courses.push({
               heading: "The Science of MCII, If–Then Plans & Mastery Evidence",
               type: "science",
               paragraphs: [
-                "Oettingen and Gollwitzer combined **Mental Contrasting** (solving goal commitment and energization) with **Implementation Intentions** (`If [situation Y], then I will [action Z]`, solving automatic action initiation) into **MCII**, operationalized practically as **WOOP** (*Wish, Outcome, Obstacle, Plan*) [[ref:oettingen-2010-mcii]] [[ref:oettingen-2014-woop]] [[ref:gollwitzer-1999-implementation]].",
+                "Oettingen and Gollwitzer combined **Mental Contrasting** (solving goal commitment and energization) with **Implementation Intentions** (*If [situation Y], then I will [action Z]*, solving automatic action initiation) into **MCII**, operationalized practically as **WOOP** (*Wish, Outcome, Obstacle, Plan*) [[ref:oettingen-2010-mcii]] [[ref:oettingen-2014-woop]] [[ref:gollwitzer-1999-implementation]].",
                 "The empirical track record is unusually strong for behavioral science: Gollwitzer and Sheeran's landmark meta-analysis across **94 independent tests** found implementation intentions produced a medium-to-large effect size (**Cohen's *d* = 0.65**) in goal attainment [[ref:gollwitzer-2006-meta]]. Meta-analyses specifically on combined MCII show small-to-moderate, durable goal attainment gains (**Hedges' *g* = 0.336** overall [[ref:wang-2021-mcii-meta]]; ***g* = 0.38** at 3 months [[ref:cross-2019-mc-meta]]), and in a randomized trial of overloaded medical residents, Saddawi-Konefka et al. found WOOP nearly **tripled** targeted study hours (median **4.3h vs. 1.5h**) [[ref:saddawi-konefka-2017-woop]].",
                 "To close the loop, **Monthly Check-Ins** and end-of-block notes feed Albert Bandura's #1 driver of **Self-Efficacy**—documented **mastery experiences** [[ref:bandura-1977-self-efficacy]] [[ref:bandura-1997-self-efficacy]]—alongside Amabile's Progress Principle [[ref:amabile-2011-progress-principle]] and Leroy & Glomb's **Ready-to-Resume** shutdown bookmark so interrupted work doesn't bleed residue into tomorrow [[ref:leroy-2018-ready-to-resume]]."
               ],
               callout: {
                 label: "Why 'If–Then' Beats 'Try Harder'",
-                text: "An if–then plan delegates action to a situational cue (`If I feel dread opening RStudio... then I will run one 5-line plot check for 10 minutes`), bypassing fresh willpower entirely [[ref:gollwitzer-1999-implementation]]."
+                text: "An if–then plan delegates action to a situational cue (*If I feel dread opening RStudio... then I will run one 5-line plot check for 10 minutes*), bypassing fresh willpower entirely [[ref:gollwitzer-1999-implementation]]."
               }
             },
             {
@@ -911,12 +911,12 @@ window.PowerTrio.DATA.courses.push({
                 {
                   title: "1. Weekly Planning Ritual (10–15 min Sunday/Monday)",
                   detail:
-                    "(a) Reflect on last week's milestone (`Yes / Partially / No`), what worked, and what to tweak. (b) Set ONE concrete Weekly Milestone toward your 12-week paper. (c) Visualize finishing it. (d) List 1–3 realistic internal barriers. (e) Pair each barrier with an exact `IF [barrier], THEN [action]` plan."
+                    "(a) Reflect on last week's milestone (*Yes / Partially / No*), what worked, and what to tweak. (b) Set ONE concrete Weekly Milestone toward your 12-week paper. (c) Visualize finishing it. (d) List 1–3 realistic internal barriers. (e) Pair each barrier with an exact **IF [barrier], THEN [action]** plan."
                 },
                 {
                   title: "2. Daily WOOP Morning Ritual (2–5 min, typically ~2 min)",
                   detail:
-                    "Check off yesterday's wish (`Yes / Partially / No`) and capture one takeaway. Then write today's **W**ish (one concrete Power Block target), **O**utcome (best result), internal **O**bstacle (what inside you could derail this today?), and **P**lan (`If [obstacle], then I will [specific micro-action]`). At block end, jot a 30-second Ready-to-Resume line [[ref:leroy-2018-ready-to-resume]]."
+                    "Check off yesterday's wish (*Yes / Partially / No*) and capture one takeaway. Then write today's **W**ish (one concrete Power Block target), **O**utcome (best result), internal **O**bstacle (what inside you could derail this today?), and **P**lan (*If [obstacle], then I will [specific micro-action]*). At block end, jot a 30-second Ready-to-Resume line [[ref:leroy-2018-ready-to-resume]]."
                 },
                 {
                   title: "3. Monthly Prompts (Weeks 4–5, 8–9, 11–12) & Sprint Pods",
@@ -979,7 +979,7 @@ window.PowerTrio.DATA.courses.push({
             ]
           },
           keyTakeaways: [
-            "MCII (Mental Contrasting with Implementation Intentions) / WOOP (Wish, Outcome, Obstacle, Plan) bridges intention and action—pairing mental contrasting with automatic `IF [obstacle], THEN [action]` triggers (a medium-to-large effect, Cohen's d = 0.65 across 94 tests).",
+            "MCII (Mental Contrasting with Implementation Intentions) / WOOP (Wish, Outcome, Obstacle, Plan) bridges intention and action—pairing mental contrasting with automatic **IF [obstacle], THEN [action]** triggers (a medium-to-large effect, Cohen's *d* = 0.65 across 94 tests).",
             "Three nested cadences (Weekly Plan, 2-to-5-minute Daily WOOP, Monthly Evidence Check-Ins) keep a 12-week paper moving without heroic bursts.",
             "Documented mastery wins and Ready-to-Resume notes build durable academic self-efficacy and protect tomorrow's focus."
           ],

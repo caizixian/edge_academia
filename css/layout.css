@@ -20,10 +20,15 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
+    font-size: var(--text-base);
+    line-height: 1.56;
+    font-variant-ligatures: common-ligatures contextual;
+    font-kerning: normal;
     text-rendering: optimizeLegibility;
+  }
+
+  :root[data-theme="dark"] body {
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol {
@@ -142,7 +147,7 @@
   .brand-title {
     font-family: var(--font-serif);
     font-weight: 700;
-    font-size: 1.02rem;
+    font-size: var(--text-base);
     letter-spacing: -0.015em;
     white-space: nowrap;
     overflow: hidden;
@@ -150,11 +155,73 @@
   }
 
   .brand-sub {
-    font-size: 0.72rem;
+    font-family: var(--font-sans-caps);
+    font-size: var(--text-xs);
     color: var(--text-muted);
     letter-spacing: 0.04em;
-    text-transform: uppercase;
+    text-transform: none;
     white-space: nowrap;
+  }
+
+  .topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.25;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+
+    &:empty {
+      display: none;
+    }
+
+    & a {
+      color: var(--text-muted);
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: color var(--transition-fast);
+
+      &:hover {
+        color: var(--text-strong);
+        text-decoration: underline;
+      }
+    }
+
+    & .breadcrumb-sep,
+    & [aria-hidden="true"] {
+      color: var(--text-faint);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    & .breadcrumb-current,
+    & [aria-current="page"],
+    & > span:last-child {
+      color: var(--text);
+      font-family: var(--font-sans-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+  }
+
+  .reading-progress-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0%;
+    max-width: 100%;
+    background: var(--accent);
+    pointer-events: none;
+    transition: width 120ms var(--ease-out), opacity var(--transition-fast);
   }
 
   .topbar-actions {
@@ -204,7 +271,7 @@
 
   .main-content {
     min-width: 0;
-    padding: 28px clamp(18px, 4vw, 48px) 72px;
+    padding: 36px clamp(18px, 4vw, 48px) 72px;
   }
 
   .view-container {
@@ -219,8 +286,46 @@
     margin: 0 auto;
   }
 
+  .lesson-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--reading-max)) 220px;
+    justify-content: center;
+    align-items: start;
+    column-gap: clamp(28px, 3.6vw, 52px);
+    width: 100%;
+
+    & > :first-child {
+      min-width: 0;
+    }
+  }
+
+  .lesson-toc-rail {
+    position: sticky;
+    top: calc(var(--topbar-height) + 28px);
+    max-height: calc(100dvh - var(--topbar-height) - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-width: 0;
+  }
+
   .view-container.is-wide {
     max-width: 1220px;
+  }
+
+  @media (max-width: 1239px) {
+    .lesson-layout {
+      grid-template-columns: minmax(0, var(--reading-max));
+    }
+
+    .lesson-toc-rail {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1040px) {
+    .topbar-breadcrumb {
+      display: none;
+    }
   }
 
   /* Responsive Drawer Sidebar */
@@ -264,13 +369,144 @@
     }
   }
 
+  @media (max-width: 760px) {
+    .brand-copy {
+      display: none;
+    }
+  }
+
   @media (max-width: 680px) {
     .topbar {
-      padding: 0 12px;
+      padding: 0 10px;
+      gap: 6px;
+    }
+
+    .topbar-left {
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      gap: 6px;
     }
 
     .hide-sm {
       display: none !important;
     }
   }
+
+  @media (max-width: 520px) {
+    .hide-xs {
+      display: none !important;
+    }
+  }
+}
+
+/* Mobile topbar control compaction (unlayered so it overrides @layer components padding) */
+@media (max-width: 680px) {
+  .topbar-actions .btn.btn-sm,
+  .topbar-actions .search-trigger {
+    padding: 5px 9px;
+    font-size: var(--text-xs);
+    gap: 5px;
+  }
+
+  .topbar-left .btn.btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+  }
+}
+
+/* Unlayered Appearance Popover overrides so MB Type previews and size stacking
+   win cleanly over layered component button defaults. */
+.appearance-menu {
+  min-width: 316px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 12px;
+}
+
+#appearance-menu:popover-open {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--topbar-height) + 6px);
+  right: 16px;
+  left: auto;
+}
+
+@supports (anchor-name: --a) and (top: anchor(bottom)) {
+  #btn-appearance {
+    anchor-name: --appearance-trigger;
+  }
+
+  #appearance-menu:popover-open {
+    position-anchor: --appearance-trigger;
+    top: calc(anchor(bottom) + 6px);
+    right: anchor(right);
+    left: auto;
+  }
+
+  @media (max-width: 680px) {
+    #appearance-menu:popover-open {
+      right: 12px;
+      left: auto;
+    }
+  }
+}
+
+.appearance-grid {
+  display: grid;
+  gap: 6px;
+  padding: 4px 4px 6px;
+}
+
+.appearance-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.appearance-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.appearance-menu .appearance-font-btn {
+  font-size: var(--text-sm);
+  padding: 7px 10px;
+}
+
+.appearance-menu .btn[data-font-preset="equity"],
+.appearance-menu [data-font-preset="equity"] {
+  font-family: "Equity B", "Equity A", Georgia, serif;
+}
+
+.appearance-menu .btn[data-font-preset="valkyrie"],
+.appearance-menu [data-font-preset="valkyrie"] {
+  font-family: "Valkyrie B", "Valkyrie A", "Equity B", Georgia, serif;
+}
+
+.appearance-menu .btn[data-font-preset="heliotrope"],
+.appearance-menu [data-font-preset="heliotrope"] {
+  font-family: "Heliotrope 4", "Heliotrope 3", "Equity B", Georgia, serif;
+}
+
+.appearance-menu .btn[data-font-preset="century"],
+.appearance-menu [data-font-preset="century"] {
+  font-family: "Century Supra B", "Century Supra A", "Equity B", Georgia, serif;
+}
+
+.appearance-menu .appearance-size-btn,
+.appearance-menu [data-font-size] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px;
+  line-height: 1.2;
+}
+
+.appearance-size-hint {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums lining-nums;
 }

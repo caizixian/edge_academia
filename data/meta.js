@@ -7,7 +7,7 @@ window.PowerTrio.DATA.meta = {
   author: "Simo Hosio, PhD — Edge Academia",
   tagline: "Get more real research done in 90 minutes than you used to in a full day.",
   heroSummary:
-    "Listen: you're smart enough, and you already work hard enough. If your days still vanish into reactive email, scattered drafts, and Sunday-night guilt, that isn't a character flaw—it's a plain old operating-system failure. Where you aim (Direction), whether you can hold deep attention when you sit down (Execution), and whether the daily writing runs without willpower (Automation) decide how much real scholarship you finish—reinforced by a cross-cutting **Resilience** layer (`MindFlip` and `Imposter Reset Protocol`) that keeps setbacks and self-doubt from derailing your week. Fix the system as one connected loop, and 1 + 1 + 1 = 4.",
+    "Listen: you're smart enough, and you already work hard enough. If your days still vanish into reactive email, scattered drafts, and Sunday-night guilt, that isn't a character flaw—it's a plain old operating-system failure. Where you aim (Direction), whether you can hold deep attention when you sit down (Execution), and whether the daily writing runs without willpower (Automation) decide how much real scholarship you finish—reinforced by a cross-cutting **Resilience** layer (**MindFlip** and **Imposter Reset Protocol**) that keeps setbacks and self-doubt from derailing your week. Fix the system as one connected loop, and 1 + 1 + 1 = 4.",
   synthesisNote:
     "Three interlocking subsystems—Direction, Execution, and Automation—supported by daily Resilience tools, the Quick Start Guide, the Weekly Focus Planner, and companion bonus playbooks.",
   osDiagnosis: {
