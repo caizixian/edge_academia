@@ -125,13 +125,44 @@ window.PowerTrio.DATA.meta = {
         step: 1,
         title: "Choose Your 1-Week North Star Goal",
         prompt:
-          "What ONE goal, when achieved, would make this week a big win? Replace the sprawling Monday guilt list with a single target [[ref:locke-2002-goal-setting]]. Then pour real emotional juice into it: Why does it matter? How will Friday feel when it's done, and what will it unlock?"
+          "What ONE goal, when achieved, would make this week a big win? Replace the sprawling Monday guilt list with a single target [[ref:locke-2002-goal-setting]]. Then pour real emotional juice into it: Why does it matter? How will Friday feel when it's done, and what will it unlock? Tell one trusted human your North Star—saying it out loud makes it far more real."
       },
       {
         step: 2,
         title: "Break It Down into 3–5 Tiny Wins",
         prompt:
-          "Cut 'finish the paper' into 3 to 5 laughably doable 25–50 minute tasks [[ref:fogg-2019-tiny-habits]]. Only list what realistically fits in your actual week—if it doesn't fit, go back to Step 1 and shrink the North Star."
+          "Cut oversized tasks like 'write chapter 3' into 3 to 5 laughably doable 25–50 minute tasks, each starting with an action verb [[ref:fogg-2019-tiny-habits]] [[ref:buehler-1994-planning-fallacy]] [[ref:amabile-2011-progress-principle]]. If a piece takes more than 50 minutes in your head, split it—and if 3–5 tiny wins won't fit inside one week, go back to Step 1 and shrink the North Star.",
+        guide: {
+          summaryLabel: "Why Tiny Wins Work · Science, Examples & Rules",
+          hook:
+            "Working sixty-hour weeks isn't a laziness problem—a task like 'write chapter 3' sits on your list from Monday to Friday because there is nothing concrete to pick up at 9:15 on a Tuesday. Laughably doable things actually get done.",
+          example: {
+            before: "Write chapter 3",
+            after: [
+              "Outline 3.2 in bullets",
+              "Draft the first paragraph of the method",
+              "Pull the five citations for the intro"
+            ],
+            note: "Small enough that your time estimate is roughly right—and concrete enough to pick up at 9:15 on a Tuesday."
+          },
+          science: [
+            {
+              title: "Beat the Planning Fallacy with 30-Minute Sizing",
+              text:
+                "Buehler, Griffin, and Ross asked thesis students when they would finish: they guessed ~34 days on average, took ~56, and fewer than a third hit their date [[ref:buehler-1994-planning-fallacy]]. We plan from an imagined week where nothing goes wrong. Willpower won't fix that—smaller tasks will, because it's hard to badly misjudge a 30-minute job."
+            },
+            {
+              title: "Five Wins Beat One Daily Setback (>2× Asymmetry)",
+              text:
+                "Across nearly 12,000 diary entries from knowledge workers, Amabile and Kramer found that making progress on meaningful work is the #1 driver of daily motivation—while setbacks hurt more than twice as much as progress helps [[ref:amabile-2011-progress-principle]]. A list of huge unfinished tasks hands you a setback every day; five tiny wins hand you five reasons to keep going."
+            }
+          ],
+          rules: [
+            "**Start every Tiny Win with an action verb** (*Outline*, *Draft*, *Pull*, *Run*, *Send*).",
+            "**Enforce the 25–50 minute cap:** if a task takes more than 50 minutes in your head, split it.",
+            "**Trust the built-in North Star Shrink Test:** if you can't slice your North Star into 3–5 pieces this small that fit in one week, the North Star is too big—go back to Step 1 and shrink it. No shame in that; it's the planner doing its job."
+          ]
+        }
       },
       {
         step: 3,

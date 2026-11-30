@@ -873,9 +873,53 @@
           "<div>" +
           '<h3 style="font-family:var(--font-serif);font-size:1.18rem;margin-bottom:5px;color:var(--text-strong);">' +
           utils.formatInlineText(parsedWp.title) + "</h3>" +
-          '<p class="quickstart-body" style="color:var(--text-muted);">' + utils.formatInlineText(st.prompt) + "</p>" +
-          "</div></div>"
+          '<p class="quickstart-body" style="color:var(--text-muted);">' + utils.formatInlineText(st.prompt) + "</p>"
       );
+      if (st.guide) {
+        var g = st.guide;
+        html.push('<details class="planner-step-guide">');
+        html.push("<summary>" + utils.escapeHtml(g.summaryLabel || "Why This Step Works · Deep Dive") + "</summary>");
+        html.push('<div class="planner-step-guide-body">');
+        if (g.hook) {
+          html.push('<p class="quickstart-body">' + utils.formatInlineText(g.hook) + "</p>");
+        }
+        if (g.example) {
+          html.push('<div class="planner-example-box">');
+          html.push('<div class="planner-example-col is-before"><span class="planner-example-label">Too Big to Start</span><span class="planner-example-before">' + utils.formatInlineText(g.example.before || "") + "</span></div>");
+          html.push('<div class="planner-example-arrow" aria-hidden="true">→</div>');
+          html.push('<div class="planner-example-col is-after"><span class="planner-example-label">3–5 Tiny Wins (25–50 min)</span>');
+          if (Array.isArray(g.example.after) && g.example.after.length) {
+            html.push("<ul>");
+            g.example.after.forEach(function (item) {
+              html.push("<li>" + utils.formatInlineText(item) + "</li>");
+            });
+            html.push("</ul>");
+          }
+          if (g.example.note) {
+            html.push('<p class="planner-example-note">' + utils.formatInlineText(g.example.note) + "</p>");
+          }
+          html.push("</div></div>");
+        }
+        if (Array.isArray(g.science) && g.science.length) {
+          html.push('<div class="planner-science-grid">');
+          g.science.forEach(function (sci) {
+            html.push('<div class="planner-science-card">');
+            if (sci.title) html.push("<h4>" + utils.formatInlineText(sci.title) + "</h4>");
+            if (sci.text) html.push("<p>" + utils.formatInlineText(sci.text) + "</p>");
+            html.push("</div>");
+          });
+          html.push("</div>");
+        }
+        if (Array.isArray(g.rules) && g.rules.length) {
+          html.push('<ul class="planner-rules-list">');
+          g.rules.forEach(function (rule) {
+            html.push("<li>" + utils.formatInlineText(rule) + "</li>");
+          });
+          html.push("</ul>");
+        }
+        html.push("</div></details>");
+      }
+      html.push("</div></div>");
     });
     html.push("</div>");
 
@@ -1399,7 +1443,7 @@
       } else {
         html.push('<div class="ref-cited-links">');
         if (citations.quickStart) {
-          html.push('<a class="btn btn-xs" href="#quick-start" data-close-drawer>Quick Start Guide: Walk · Work · Win →</a>');
+          html.push('<a class="btn btn-xs" href="#quick-start" data-close-drawer>Quick Start Guide &amp; Weekly Focus Planner →</a>');
         }
         citations.lessons.forEach(function (les) {
           html.push(

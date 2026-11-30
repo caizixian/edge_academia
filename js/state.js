@@ -728,6 +728,26 @@
         if (textContainsRef(wpStep.title, normalized) || textContainsRef(wpStep.prompt, normalized)) {
           quickStartHit = true;
         }
+        if (wpStep.guide) {
+          var g = wpStep.guide;
+          var guideStrings = [];
+          if (g.hook) guideStrings.push(g.hook);
+          if (g.example) {
+            if (g.example.before) guideStrings.push(g.example.before);
+            if (g.example.note) guideStrings.push(g.example.note);
+            if (Array.isArray(g.example.after)) guideStrings = guideStrings.concat(g.example.after);
+          }
+          if (Array.isArray(g.science)) {
+            for (var sc = 0; sc < g.science.length; sc++) {
+              if (g.science[sc].title) guideStrings.push(g.science[sc].title);
+              if (g.science[sc].text) guideStrings.push(g.science[sc].text);
+            }
+          }
+          if (Array.isArray(g.rules)) guideStrings = guideStrings.concat(g.rules);
+          for (var gs = 0; gs < guideStrings.length; gs++) {
+            if (textContainsRef(guideStrings[gs], normalized)) quickStartHit = true;
+          }
+        }
       }
     }
 

@@ -65,7 +65,21 @@
     if (meta.weeklyPlanner) {
       var wpText = (meta.weeklyPlanner.steps || [])
         .map(function (s) {
-          return s.title + " " + s.prompt;
+          var parts = [s.title || "", s.prompt || ""];
+          if (s.guide) {
+            var g = s.guide;
+            if (g.hook) parts.push(g.hook);
+            if (g.example) {
+              if (g.example.before) parts.push(g.example.before);
+              if (Array.isArray(g.example.after)) parts.push(g.example.after.join(" "));
+              if (g.example.note) parts.push(g.example.note);
+            }
+            if (Array.isArray(g.science)) {
+              parts.push(g.science.map(function (sc) { return (sc.title || "") + " " + (sc.text || ""); }).join(" "));
+            }
+            if (Array.isArray(g.rules)) parts.push(g.rules.join(" "));
+          }
+          return parts.join(" ");
         })
         .join(" ");
       items.push({

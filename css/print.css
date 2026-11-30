@@ -172,7 +172,10 @@
   .takeaways-card,
   .course-card,
   .move-card,
-  .planner-step-card {
+  .planner-step-card,
+  .planner-step-guide,
+  .planner-example-box,
+  .planner-science-grid {
     break-inside: avoid;
     box-shadow: none !important;
     border-color: #d1d5db !important;

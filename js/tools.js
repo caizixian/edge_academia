@@ -142,6 +142,8 @@
         { id: 'ref:bryan-1967-parkinson', label: 'Bryan & Locke (1967)' },
         { id: 'ref:seligman-2005-positive', label: 'Seligman et al. (2005)' },
         { id: 'ref:amabile-2011-progress-principle', label: 'Amabile & Kramer (2011)' },
+        { id: 'ref:buehler-1994-planning-fallacy', label: 'Buehler et al. (1994)' },
+        { id: 'ref:fogg-2019-tiny-habits', label: 'Fogg (2019)' },
         { id: 'ref:locke-2002-goal-setting', label: 'Locke & Latham (2002)' }
       ]
     }
@@ -4309,9 +4311,36 @@
         </section>`;
     }
 
+    function renderTinyWinsSummaryHtml(tinyWins) {
+      const filled = (tinyWins || []).filter((tw) => (tw.text || '').trim().length > 0);
+      const count = filled.length;
+      const doneCount = filled.filter((tw) => tw.done).length;
+      const totalMins = filled.reduce((acc, tw) => acc + (Number(tw.mins) || 0), 0);
+      const hrs = (totalMins / 60).toFixed(1).replace(/\.0$/, '');
+      let cue = '';
+      if (count === 0) {
+        cue = 'Aim for 3–5 verb-led wins (25–50 min each)';
+      } else if (count < 3) {
+        cue = 'Add up to 3–5 wins to cover your week';
+      } else {
+        cue = 'Scoped to 3–5 tiny wins ✓ — confirm they fit your real Mon–Fri slots';
+      }
+      const badgeClass = count >= 3 ? 'pt-badge-success' : (count > 0 ? 'pt-badge-accent' : 'pt-badge-neutral');
+      return `
+        <span class="pt-badge ${badgeClass}">${count} / 3–5 wins</span>
+        <span class="pt-small"><strong>${totalMins} min</strong> (~${hrs} hrs) · ${doneCount}/${count} done · ${cue}</span>`;
+    }
+
     function renderPlannerTab() {
       const p = state.planner;
       const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+      const tinyWinPlaceholders = [
+        'e.g., Outline 3.2 in bullets (start with a verb)',
+        'e.g., Draft the first paragraph of the method',
+        'e.g., Pull the five citations for the intro',
+        'e.g., Export updated Figure 2 & check labels (optional)',
+        'e.g., Email 3-bullet update to co-author (optional)'
+      ];
       return `
         <section class="pt-stack">
           <div class="pt-card pt-stack">
@@ -4326,24 +4355,48 @@
             <div class="pt-field">
               <label class="pt-label" for="wfp-juice">Why? Pour in some real emotional juice. How would you feel? What will it unlock?</label>
               <textarea id="wfp-juice" class="pt-textarea" placeholder="I will finally clear the bottleneck for co-authors and enjoy Saturday guilt-free...">${esc(p.emotionalJuice)}</textarea>
+              <p class="pt-small" style="margin-top:6px;">Tip: Tell one trusted human your North Star for the week—saying it out loud makes it far more real.</p>
             </div>
           </div>
 
           <div class="pt-card pt-stack">
             <div>
               <h2 class="pt-card-title" style="margin:0;">Step 2 · Break It Down into 3–5 Tiny Wins</h2>
-              <p class="pt-small">Make them laughably doable. Think 25–50 minute tasks. Can't finish them this week? Shrink Step 1.</p>
+              <p class="pt-small">Make them laughably doable: 3–5 concrete 25–50 minute tasks, each starting with an action verb. If one takes &gt;50 min in your head, split it.</p>
             </div>
             <div class="pt-stack" style="gap:8px;">
               ${p.tinyWins.map((tw, idx) => `
                 <div style="display:grid;grid-template-columns:28px 1fr 90px;gap:8px;align-items:center;">
                   <input type="checkbox" class="pt-www-checkbox" data-wfp-tw-done="${idx}" ${tw.done ? 'checked' : ''} aria-label="Tiny win ${idx + 1} completed" />
-                  <input type="text" class="pt-input" data-wfp-tw-text="${idx}" value="${esc(tw.text)}" placeholder="Tiny win #${idx + 1} (25–50 min)..." />
+                  <input type="text" class="pt-input" data-wfp-tw-text="${idx}" value="${esc(tw.text)}" placeholder="${tinyWinPlaceholders[idx] || `Tiny win #${idx + 1} (25–50 min)...`}" />
                   <select class="pt-select" data-wfp-tw-mins="${idx}">
                     ${['25', '30', '45', '50'].map((m) => `<option value="${m}" ${tw.mins === m ? 'selected' : ''}>${m}m</option>`).join('')}
                   </select>
                 </div>`).join('')}
             </div>
+            <div id="wfp-tw-summary" class="pt-card-subtle" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <div id="wfp-tw-summary-text" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                ${renderTinyWinsSummaryHtml(p.tinyWins)}
+              </div>
+              <button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" id="wfp-shrink-ns-btn">Can't fit in 1 week? Shrink Step 1 ↑</button>
+            </div>
+            <details class="pt-card-subtle pt-irp-why">
+              <summary>Why Tiny Wins Work · Before/After Examples &amp; Research (2 Studies)</summary>
+              <div class="pt-irp-why-list">
+                <div>
+                  <strong>01. Before → After Slicing</strong>
+                  <p class="pt-small" style="margin-top:4px;"><em>"Write chapter 3"</em> has nothing you can pick up at 9:15 on a Tuesday. Slice it into verb-first 25–50m wins: <em>"Outline 3.2 in bullets"</em>, <em>"Draft the first paragraph of the method"</em>, <em>"Pull the five citations for the intro"</em>.</p>
+                </div>
+                <div>
+                  <strong>02. Beat the Planning Fallacy</strong>
+                  <p class="pt-small" style="margin-top:4px;">Buehler et al. (1994) found thesis students guessed ~34 days on average, took ~56, and &lt;1/3 finished on time. Willpower won't fix optimistic forecasts—smaller tasks will, because it's hard to badly misjudge a 30-minute job.</p>
+                </div>
+                <div>
+                  <strong>03. 5 Wins &gt; 1 Daily Setback</strong>
+                  <p class="pt-small" style="margin-top:4px;">Amabile &amp; Kramer (2011; ~12,000 diary entries) found progress on meaningful work is the #1 daily motivator, and setbacks hurt &gt;2× as much as progress helps. Rules: start with a verb, split anything &gt;50m, and shrink Step 1 if 3–5 wins won't fit this week.</p>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div class="pt-card pt-stack">
@@ -4557,15 +4610,42 @@
       const jc = bodyEl.querySelector('#wfp-juice');
       if (jc) jc.addEventListener('input', () => { state.planner.emotionalJuice = jc.value; save(); });
 
+      function updateTinyWinsSummary() {
+        const sumEl = bodyEl.querySelector('#wfp-tw-summary-text');
+        if (sumEl) sumEl.innerHTML = renderTinyWinsSummaryHtml(state.planner.tinyWins);
+      }
+
       bodyEl.querySelectorAll('[data-wfp-tw-done]').forEach((chk) => {
-        chk.addEventListener('change', () => { state.planner.tinyWins[Number(chk.getAttribute('data-wfp-tw-done'))].done = chk.checked; save(); });
+        chk.addEventListener('change', () => {
+          state.planner.tinyWins[Number(chk.getAttribute('data-wfp-tw-done'))].done = chk.checked;
+          save();
+          updateTinyWinsSummary();
+        });
       });
       bodyEl.querySelectorAll('[data-wfp-tw-text]').forEach((inp) => {
-        inp.addEventListener('input', () => { state.planner.tinyWins[Number(inp.getAttribute('data-wfp-tw-text'))].text = inp.value; save(); });
+        inp.addEventListener('input', () => {
+          state.planner.tinyWins[Number(inp.getAttribute('data-wfp-tw-text'))].text = inp.value;
+          save();
+          updateTinyWinsSummary();
+        });
       });
       bodyEl.querySelectorAll('[data-wfp-tw-mins]').forEach((sel) => {
-        sel.addEventListener('change', () => { state.planner.tinyWins[Number(sel.getAttribute('data-wfp-tw-mins'))].mins = sel.value; save(); });
+        sel.addEventListener('change', () => {
+          state.planner.tinyWins[Number(sel.getAttribute('data-wfp-tw-mins'))].mins = sel.value;
+          save();
+          updateTinyWinsSummary();
+        });
       });
+      const shrinkNsBtn = bodyEl.querySelector('#wfp-shrink-ns-btn');
+      if (shrinkNsBtn) {
+        shrinkNsBtn.addEventListener('click', () => {
+          const nsInput = bodyEl.querySelector('#wfp-northstar');
+          if (nsInput) {
+            nsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            nsInput.focus();
+          }
+        });
+      }
 
       bodyEl.querySelectorAll('[data-wfp-blk-chk]').forEach((chk) => {
         chk.addEventListener('change', () => {

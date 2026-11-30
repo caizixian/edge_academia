@@ -188,6 +188,24 @@
       lines.push("");
       (meta.weeklyPlanner.steps || []).forEach(function (st) {
         lines.push(st.step + ". **" + md(st.title) + "** — " + md(st.prompt));
+        if (st.guide) {
+          var g = st.guide;
+          if (g.hook) lines.push("   - " + md(g.hook));
+          if (g.example) {
+            var afterList = Array.isArray(g.example.after) ? g.example.after.map(md).join("; ") : "";
+            lines.push("   - **Example:** *" + md(g.example.before || "") + "* → " + afterList + (g.example.note ? " (" + md(g.example.note) + ")" : ""));
+          }
+          if (Array.isArray(g.science)) {
+            g.science.forEach(function (sci) {
+              lines.push("   - **" + md(sci.title || "Research") + ":** " + md(sci.text || ""));
+            });
+          }
+          if (Array.isArray(g.rules)) {
+            g.rules.forEach(function (rule) {
+              lines.push("   - " + md(rule));
+            });
+          }
+        }
       });
       if (meta.weeklyPlanner.closingMaxim) {
         lines.push("");
@@ -424,7 +442,30 @@
         if (wp.subtitle) html.push("<p><em>" + utils.escapeHtml(wp.subtitle) + "</em></p>");
         html.push("<ol>");
         (wp.steps || []).forEach(function (st) {
-          html.push("<li><strong>" + fmt(st.title || "") + "</strong> — " + fmt(st.prompt || "") + "</li>");
+          html.push("<li><strong>" + fmt(st.title || "") + "</strong> — " + fmt(st.prompt || ""));
+          if (st.guide) {
+            var g = st.guide;
+            if (g.hook) html.push("<p>" + fmt(g.hook) + "</p>");
+            if (g.example) {
+              var afterHtml = Array.isArray(g.example.after) ? g.example.after.map(fmt).join("; ") : "";
+              html.push("<p><strong>Example:</strong> <em>" + fmt(g.example.before || "") + "</em> → " + afterHtml + (g.example.note ? " (" + fmt(g.example.note) + ")" : "") + "</p>");
+            }
+            if (Array.isArray(g.science) && g.science.length) {
+              html.push("<ul>");
+              g.science.forEach(function (sci) {
+                html.push("<li><strong>" + fmt(sci.title || "Research") + ":</strong> " + fmt(sci.text || "") + "</li>");
+              });
+              html.push("</ul>");
+            }
+            if (Array.isArray(g.rules) && g.rules.length) {
+              html.push("<ul>");
+              g.rules.forEach(function (rule) {
+                html.push("<li>" + fmt(rule) + "</li>");
+              });
+              html.push("</ul>");
+            }
+          }
+          html.push("</li>");
         });
         html.push("</ol>");
         if (wp.closingMaxim) html.push("<blockquote>" + fmt(wp.closingMaxim) + "</blockquote>");

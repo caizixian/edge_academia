@@ -348,8 +348,8 @@ window.PowerTrio.DATA.references = [
     pillars: ["Automation", "Resilience"],
     framework: "The Progress Principle & Small Wins",
     summary: "Multi-company longitudinal diary study uncovering the single strongest everyday driver of inner work life and creative productivity.",
-    keyFindings: "Across nearly 12,000 daily diary entries from 238 knowledge workers across 26 project teams, making forward progress on meaningful work—even via small wins—occurred on 76% of participants' best days, outperforming all other motivators.",
-    academicApplication: "Grounds the Quick Start Guide and Gains Journal: logging three daily wins counteracts sparse publication feedback cycles and fuels next-day momentum."
+    keyFindings: "Across nearly 12,000 daily diary entries from 238 knowledge workers across 26 project teams, making forward progress on meaningful work—even via small wins—occurred on 76% of participants' best days, outperforming all other motivators, while setbacks hurt inner work life more than twice as much as comparable progress helped.",
+    academicApplication: "Grounds the Quick Start Guide, Weekly Focus Planner (Step 2: 3–5 Tiny Wins), and Gains Journal: turning oversized tasks into finishable 25–50 minute daily wins prevents daily setbacks and fuels next-day momentum."
   },
   {
     id: "ref:boice-1990-professors-as-writers",
@@ -627,7 +627,7 @@ window.PowerTrio.DATA.references = [
     framework: "Planning Fallacy (Inside vs. Outside View)",
     summary: "Empirical investigation of optimistic completion-time underestimation on academic theses and everyday tasks.",
     keyFindings: "Honors thesis students predicted finishing in 33.9 days (48.7 days worst-case) but took 55.5 days on average, with only 29.7% finishing by their predicted date; prompting recall of past completion history ('outside view') debiasing reduced optimism.",
-    academicApplication: "Grounds Power Audit: replaces optimistic mental timelines with empirical weekly time-allocation audits and realistic estimation."
+    academicApplication: "Grounds Power Audit and Weekly Focus Planner (Step 2: 3–5 Tiny Wins): replaces optimistic mental timelines with empirical weekly time-allocation audits and 25–50 minute task slicing, because it is hard to badly misjudge a 30-minute job."
   },
   {
     id: "ref:mark-2005-interruption-cost",
