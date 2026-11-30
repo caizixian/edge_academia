@@ -1698,6 +1698,13 @@
   cursor: pointer;
 }
 
+.pt-wfp-tw-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 90px;
+  gap: 8px;
+  align-items: center;
+}
+
 .pt-wfp-day-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -1975,6 +1982,7 @@
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
+    padding: 6px 6px 12px;
   }
 
   .pt-tool-tab {
@@ -2030,6 +2038,11 @@
 
   .pt-mf-card-3d {
     min-height: 360px;
+  }
+
+  .pt-wfp-tw-row {
+    grid-template-columns: 24px minmax(0, 1fr) 78px;
+    gap: 6px;
   }
 }
 

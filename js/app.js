@@ -1295,7 +1295,19 @@
     var refs = (PowerTrio.DATA && Array.isArray(PowerTrio.DATA.references)) ? PowerTrio.DATA.references : [];
     var utils = PowerTrio.Utils;
     var pillars = ["All", "Direction", "Execution", "Automation", "Resilience"];
-    var types = ["All", "journal", "meta-analysis", "book", "review", "conference"];
+    var types = [
+      { value: "All", label: "All" },
+      { value: "journal", label: "Journal" },
+      { value: "meta-analysis", label: "Meta-Analysis" },
+      { value: "book", label: "Book" },
+      { value: "review", label: "Review" },
+      { value: "conference", label: "Conference" }
+    ];
+    function formatRefTypeLabel(val) {
+      var match = types.find(function (t) { return t.value === val; });
+      if (match) return match.label;
+      return val ? val.charAt(0).toUpperCase() + val.slice(1) : "Study";
+    }
 
     var filtered = refs.filter(function (ref) {
       if (refFilterPillar !== "All") {
@@ -1330,7 +1342,7 @@
     html.push("</div>");
     html.push('<div class="filter-pills">');
     types.forEach(function (t) {
-      html.push('<button type="button" class="btn btn-xs' + (refFilterType === t ? " is-active" : "") + '" data-ref-type="' + t + '">' + t + "</button>");
+      html.push('<button type="button" class="btn btn-xs' + (refFilterType === t.value ? " is-active" : "") + '" data-ref-type="' + t.value + '">' + t.label + "</button>");
     });
     html.push("</div></div>");
 
@@ -1342,7 +1354,7 @@
         html.push(
           '<button type="button" class="ref-card" data-ref="' + utils.escapeHtml(ref.id) + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;flex-wrap:wrap;">' +
-            '<span class="status-pill">' + utils.escapeHtml(ref.type || "study") + ' · <span class="ref-year">' + utils.escapeHtml(ref.year || "") + "</span></span>" +
+            '<span class="status-pill">' + utils.escapeHtml(formatRefTypeLabel(ref.type)) + ' · <span class="ref-year">' + utils.escapeHtml(ref.year || "") + "</span></span>" +
             '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
             (ref.pillars || []).map(function (pl) {
               return '<span class="pillar-badge" data-pillar="' + utils.escapeHtml(pl) + '">' + utils.escapeHtml(pl) + "</span>";

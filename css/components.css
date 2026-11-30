@@ -1882,14 +1882,14 @@
     white-space: nowrap;
 
     & .cite-pill {
-      margin-right: 0.04em;
+      margin-right: 0;
     }
   }
 
   .cite-pill {
     display: inline;
-    padding: 0.08em 0.42em;
-    margin: 0 0.1em;
+    padding: 0.06em 0.34em;
+    margin: 0 0.08em;
     border-radius: var(--radius-xs);
     border: 1px solid color-mix(in oklch, var(--accent) 24%, transparent);
     background: color-mix(in oklch, var(--accent) 7%, transparent);

@@ -2173,8 +2173,8 @@
 
   function buildRadarSvg(primaryScores, secondaryScores, labels) {
     const cx = 280;
-    const cy = 192;
-    const maxR = 118;
+    const cy = 196;
+    const maxR = 116;
     const keys = FR_FACTORS.map((f) => f.key);
     const angleFor = (i) => (-Math.PI / 2) + (i * 2 * Math.PI / 5);
     const pt = (i, val) => {
@@ -2185,18 +2185,21 @@
 
     const rings = [2, 4, 6].map((lvl) => {
       const pts = keys.map((_, i) => pt(i, lvl).map((n) => n.toFixed(1)).join(',')).join(' ');
-      const [lx, ly] = pt(0, lvl);
+      const [p0x, p0y] = pt(0, lvl);
+      const [p1x, p1y] = pt(1, lvl);
+      const mx = (p0x + p1x) / 2;
+      const my = (p0y + p1y) / 2;
       return `<polygon points="${pts}" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="${lvl === 6 ? '' : '3 3'}" opacity="0.65" />
-              <text x="${(lx + 5).toFixed(1)}" y="${(ly + 11).toFixed(1)}" fill="var(--text-muted)" font-size="12" font-family="var(--font-sans)" style="font-variant-numeric:tabular-nums lining-nums;">${lvl}</text>`;
+              <text x="${(mx + 4).toFixed(1)}" y="${(my - 3).toFixed(1)}" text-anchor="start" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" style="font-variant-numeric:tabular-nums lining-nums;">${lvl}</text>`;
     }).join('');
 
     const axes = keys.map((k, i) => {
       const [x2, y2] = pt(i, 6);
-      const [tx, ty] = pt(i, 7.25);
+      const [tx, ty] = pt(i, 7.35);
       const anchor = Math.abs(tx - cx) < 12 ? 'middle' : tx > cx ? 'start' : 'end';
       const f = FR_FACTORS[i];
       return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" opacity="0.6" />
-              <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="var(--text-strong)" font-size="14" font-weight="600" font-family="var(--font-sans-strong, var(--font-sans))">${esc(f.name)} <tspan font-family="var(--font-sans)" font-size="13" fill="var(--text)" style="font-variant-numeric:tabular-nums lining-nums;">(${primaryScores[k].toFixed(1)})</tspan></text>`;
+              <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="var(--text-strong)" font-size="14" font-weight="600" font-family="var(--font-sans-strong, var(--font-sans))">${esc(f.name)} <tspan font-family="var(--font-sans)" font-size="14" font-weight="500" fill="var(--text)" style="font-variant-numeric:tabular-nums lining-nums;">(${primaryScores[k].toFixed(1)})</tspan></text>`;
     }).join('');
 
     const secPts = secondaryScores ? keys.map((k, i) => pt(i, secondaryScores[k]).map((n) => n.toFixed(1)).join(',')).join(' ') : '';
@@ -2207,20 +2210,20 @@
       return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>${FR_FACTORS[i].name}: ${primaryScores[k].toFixed(1)} / 6.0</title></circle>`;
     }).join('');
 
-    const legendX = secondaryScores ? 165 : 240;
+    const legendX = secondaryScores ? 160 : 238;
     return `
-      <svg class="pt-fr-radar-svg" viewBox="0 0 560 390" role="img" aria-label="5-axis Focus Radar chart">
+      <svg class="pt-fr-radar-svg" viewBox="0 0 560 396" role="img" aria-label="5-axis Focus Radar chart">
         ${rings}
         ${axes}
         ${secondaryScores ? `<polygon points="${secPts}" fill="color-mix(in oklch, var(--warning) 14%, transparent)" stroke="var(--warning)" stroke-width="2" stroke-dasharray="5 4" />` : ''}
         <polygon points="${priPts}" fill="color-mix(in oklch, var(--accent) 22%, transparent)" stroke="var(--accent)" stroke-width="2.5" />
         ${dots}
-        <g transform="translate(${legendX}, 362)">
-          <rect x="0" y="0" width="12" height="12" rx="2" fill="var(--accent)" />
-          <text x="18" y="10" fill="var(--text)" font-size="13" font-weight="600" font-family="var(--font-sans)">${esc(labels.primary)}</text>
+        <g transform="translate(${legendX}, 366)">
+          <rect x="0" y="1" width="12" height="12" rx="2" fill="var(--accent)" />
+          <text x="18" y="12" fill="var(--text)" font-size="14" font-weight="600" font-family="var(--font-sans)">${esc(labels.primary)}</text>
           ${secondaryScores ? `
-            <rect x="135" y="0" width="12" height="12" rx="2" fill="var(--warning)" />
-            <text x="153" y="10" fill="var(--text)" font-size="13" font-weight="600" font-family="var(--font-sans)">${esc(labels.secondary)}</text>` : ''}
+            <rect x="140" y="1" width="12" height="12" rx="2" fill="var(--warning)" />
+            <text x="158" y="12" fill="var(--text)" font-size="14" font-weight="600" font-family="var(--font-sans)">${esc(labels.secondary)}</text>` : ''}
         </g>
       </svg>`;
   }
@@ -4335,11 +4338,11 @@
       const p = state.planner;
       const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
       const tinyWinPlaceholders = [
-        'e.g., Outline 3.2 in bullets (start with a verb)',
-        'e.g., Draft the first paragraph of the method',
-        'e.g., Pull the five citations for the intro',
-        'e.g., Export updated Figure 2 & check labels (optional)',
-        'e.g., Email 3-bullet update to co-author (optional)'
+        'e.g., Outline 3.2',
+        'e.g., Draft method p.1',
+        'e.g., Pull 5 citations',
+        'e.g., Export Fig 2',
+        'e.g., Email co-author'
       ];
       return `
         <section class="pt-stack">
@@ -4366,9 +4369,9 @@
             </div>
             <div class="pt-stack" style="gap:8px;">
               ${p.tinyWins.map((tw, idx) => `
-                <div style="display:grid;grid-template-columns:28px 1fr 90px;gap:8px;align-items:center;">
+                <div class="pt-wfp-tw-row">
                   <input type="checkbox" class="pt-www-checkbox" data-wfp-tw-done="${idx}" ${tw.done ? 'checked' : ''} aria-label="Tiny win ${idx + 1} completed" />
-                  <input type="text" class="pt-input" data-wfp-tw-text="${idx}" value="${esc(tw.text)}" placeholder="${tinyWinPlaceholders[idx] || `Tiny win #${idx + 1} (25–50 min)...`}" />
+                  <input type="text" class="pt-input" data-wfp-tw-text="${idx}" value="${esc(tw.text)}" placeholder="${tinyWinPlaceholders[idx] || `Tiny win #${idx + 1} (25–50m)`}" />
                   <select class="pt-select" data-wfp-tw-mins="${idx}">
                     ${['25', '30', '45', '50'].map((m) => `<option value="${m}" ${tw.mins === m ? 'selected' : ''}>${m}m</option>`).join('')}
                   </select>
@@ -5014,8 +5017,13 @@
         </g>`;
     }).join('');
 
+    const emptyCenterX = padL + plotW / 2;
+    const emptyCenterY = padT + plotH / 2;
     const emptyPrompt = (!habits || habits.length === 0)
-      ? `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2 + 5).toFixed(1)}" text-anchor="middle" fill="var(--text-muted)" font-size="16" font-family="var(--font-serif)">Add candidate habits or load sample PhD habits to plot your Focus Map</text>`
+      ? `<g>
+          <rect x="${(emptyCenterX - 270).toFixed(1)}" y="${(emptyCenterY - 21).toFixed(1)}" width="540" height="42" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1" />
+          <text x="${emptyCenterX.toFixed(1)}" y="${(emptyCenterY + 5).toFixed(1)}" text-anchor="middle" fill="var(--text-muted)" font-size="16" font-family="var(--font-serif)">Add candidate habits or load sample PhD habits to plot your Focus Map</text>
+        </g>`
       : '';
 
     return `
