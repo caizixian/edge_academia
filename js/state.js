@@ -28,6 +28,7 @@
 
   var DEFAULT_STATE = {
     version: 1,
+    updatedAt: 0,
     theme: "paper",
     fontPreset: "equity",
     fontSize: "default",
@@ -62,6 +63,9 @@
     if (!raw || typeof raw !== "object") return base;
 
     base.theme = VALID_THEMES.indexOf(raw.theme) !== -1 ? raw.theme : base.theme;
+    base.updatedAt = (typeof raw.updatedAt === "number" && isFinite(raw.updatedAt) && raw.updatedAt > 0)
+      ? Math.floor(raw.updatedAt)
+      : 0;
     base.fontPreset = VALID_FONT_PRESETS.indexOf(raw.fontPreset) !== -1 ? raw.fontPreset : base.fontPreset;
     base.fontSize = VALID_FONT_SIZES.indexOf(raw.fontSize) !== -1 ? raw.fontSize : base.fontSize;
     base.lastVisitedLessonId = (typeof raw.lastVisitedLessonId === "string" && raw.lastVisitedLessonId.trim() !== "")
@@ -107,11 +111,41 @@
     }
   }
 
+  var hadLocalStorageOnBoot = false;
+  try {
+    hadLocalStorageOnBoot = Boolean(window.localStorage.getItem(STORAGE_KEY));
+  } catch (_err) {
+    hadLocalStorageOnBoot = false;
+  }
+
   var state = loadState();
   var referenceOpener = null;
   var renderListeners = [];
 
-  function saveState() {
+  var canUseServer = Boolean(
+    typeof window.location === "object" &&
+    (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+    typeof window.fetch === "function"
+  );
+  var serverAvailable = canUseServer ? null : false;
+  var syncStatus = "local";
+  var pushTimer = null;
+  var pushInFlight = false;
+  var pendingPushAfterFlight = false;
+  var pendingForceAfterFlight = false;
+  var SERVER_DEBOUNCE_MS = 450;
+
+  function setSyncStatus(next) {
+    if (syncStatus === next) return;
+    syncStatus = next;
+    try {
+      window.dispatchEvent(new CustomEvent("powertrio:sync-status", { detail: { status: next } }));
+    } catch (_err) {
+      // Ignore in minimal environments
+    }
+  }
+
+  function writeLocalStorage() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
@@ -119,8 +153,7 @@
     }
   }
 
-  function emitChange(reason) {
-    saveState();
+  function notifyRenderListeners(reason) {
     for (var i = 0; i < renderListeners.length; i++) {
       try {
         renderListeners[i](reason, state);
@@ -129,6 +162,174 @@
       }
     }
     window.dispatchEvent(new CustomEvent("powertrio:state-changed", { detail: { reason: reason } }));
+  }
+
+  function adoptServerState(serverRaw) {
+    state = normalizeState(serverRaw);
+    saveState({ fromServer: true });
+    applyAppearance(state);
+    notifyRenderListeners("server-sync");
+  }
+
+  function pushStateToServer(force) {
+    if (!canUseServer || serverAvailable !== true) return;
+    if (pushInFlight) {
+      pendingPushAfterFlight = true;
+      pendingForceAfterFlight = pendingForceAfterFlight || Boolean(force);
+      return;
+    }
+    pushInFlight = true;
+    setSyncStatus("saving");
+    var url = force ? "/api/state?force=1" : "/api/state";
+    var bodyStr = JSON.stringify(state);
+
+    window.fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: bodyStr,
+      cache: "no-store"
+    })
+      .then(function (res) {
+        var ctype = (res.headers && typeof res.headers.get === "function" ? res.headers.get("Content-Type") : "") || "";
+        var isJson = ctype.toLowerCase().indexOf("application/json") !== -1;
+        if (res.status === 409 && isJson) {
+          return res.json().then(function (body) {
+            if (body && body.state) {
+              adoptServerState(body.state);
+            }
+            setSyncStatus("synced");
+          });
+        }
+        if (!res.ok) {
+          throw new Error("Server returned HTTP " + res.status);
+        }
+        setSyncStatus("synced");
+      })
+      .catch(function () {
+        if (serverAvailable === true) setSyncStatus("offline");
+      })
+      .then(function () {
+        pushInFlight = false;
+        if (pendingPushAfterFlight) {
+          var nextForce = pendingForceAfterFlight;
+          pendingPushAfterFlight = false;
+          pendingForceAfterFlight = false;
+          scheduleServerPush(true, nextForce);
+        }
+      });
+  }
+
+  function scheduleServerPush(immediate, force) {
+    if (!canUseServer || serverAvailable !== true) return;
+    if (pushTimer) {
+      window.clearTimeout(pushTimer);
+      pushTimer = null;
+    }
+    if (immediate) {
+      pushStateToServer(Boolean(force));
+      return;
+    }
+    setSyncStatus("saving");
+    pushTimer = window.setTimeout(function () {
+      pushTimer = null;
+      pushStateToServer(Boolean(force));
+    }, SERVER_DEBOUNCE_MS);
+  }
+
+  function hydrateFromServer() {
+    if (!canUseServer) return;
+    window.fetch("/api/state", { cache: "no-store" })
+      .then(function (res) {
+        var ctype = (res.headers && typeof res.headers.get === "function" ? res.headers.get("Content-Type") : "") || "";
+        var isJson = ctype.toLowerCase().indexOf("application/json") !== -1;
+
+        if (!isJson || res.status === 405 || res.status === 501) {
+          serverAvailable = false;
+          setSyncStatus("local");
+          return;
+        }
+
+        if (res.status === 404) {
+          serverAvailable = true;
+          if (hadLocalStorageOnBoot || (state.updatedAt && state.updatedAt > 0)) {
+            pushStateToServer(false);
+          } else {
+            setSyncStatus("synced");
+          }
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error("Unexpected HTTP " + res.status);
+        }
+
+        return res.json().then(function (json) {
+          serverAvailable = true;
+          var serverState = normalizeState(json);
+          var localTs = state.updatedAt || 0;
+          if (!hadLocalStorageOnBoot || serverState.updatedAt > localTs) {
+            adoptServerState(serverState);
+            setSyncStatus("synced");
+          } else if (localTs > serverState.updatedAt) {
+            pushStateToServer(false);
+          } else {
+            setSyncStatus("synced");
+          }
+        });
+      })
+      .catch(function () {
+        if (serverAvailable === true) {
+          setSyncStatus("offline");
+        } else {
+          serverAvailable = false;
+          setSyncStatus("local");
+        }
+      });
+  }
+
+  function saveState(options) {
+    var fromServer = Boolean(options && options.fromServer);
+    if (!fromServer) {
+      state.updatedAt = Date.now();
+    }
+    writeLocalStorage();
+    if (!fromServer && serverAvailable === true) {
+      scheduleServerPush(Boolean(options && options.immediate), Boolean(options && options.force));
+    }
+  }
+
+  function emitChange(reason, saveOptions) {
+    saveState(saveOptions);
+    notifyRenderListeners(reason);
+  }
+
+  if (canUseServer) {
+    hydrateFromServer();
+    if (document && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && serverAvailable === true && !pushTimer && !pushInFlight) {
+          hydrateFromServer();
+        }
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("pagehide", function () {
+        if (serverAvailable === true && pushTimer) {
+          window.clearTimeout(pushTimer);
+          pushTimer = null;
+          try {
+            window.fetch("/api/state", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(state),
+              keepalive: true
+            });
+          } catch (_err) {
+            // Best-effort flush on tab unload
+          }
+        }
+      });
+    }
   }
 
   function applyTheme(themeName) {
@@ -297,6 +498,10 @@
 
     getState: function () {
       return deepClone(state);
+    },
+
+    getSyncStatus: function () {
+      return syncStatus;
     },
 
     getToolData: function (toolId, defaultValue) {
@@ -538,7 +743,7 @@
     replaceState: function (importedState) {
       state = normalizeState(importedState);
       applyAppearance(state);
-      emitChange("import");
+      emitChange("import", { immediate: true, force: true });
     },
 
     toolHasData: function (toolId) {

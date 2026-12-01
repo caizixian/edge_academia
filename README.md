@@ -11,15 +11,15 @@ Zero build steps, zero dependencies (`node_modules` free), and works directly vi
 ### Option 1: Open directly via `file://`
 Double-click `index.html` (or open it in Chrome, Safari, Edge, or Firefox). All curriculum data, interactive tools, search, reference drawer, and `localStorage` persistence work offline without a server.
 
-### Option 2: Run a local static server
-Run inside the project folder:
+### Option 2: Run the local server with disk persistence (Recommended)
+Run inside the project folder using Python 3's standard library (zero packages needed):
 ```bash
 cd path/to/edge_academia
-python3 -m http.server 8080
+python3 server.py
 ```
-Then open `http://localhost:8080` in your browser.
+Then open `http://127.0.0.1:8080/` in your browser. All progress, workbook exercises, personal notes, curriculum edits, and tool datasets automatically sync to `user-data/state.json` (gitignored, atomic writes) while keeping `localStorage` as an instant cache. Supports `--host`, `--port`, and `--data` flags (or `HOST`, `PORT`, `POWERTRIO_DATA` env vars).
 
-*(100% offline: uses locally installed MB Type families with graceful system serif/sans/mono fallbacks and zero external network requests.)*
+*(Still works 100% offline via `file://` or a plain static `python3 -m http.server`—when `/api/state` is absent, the app seamlessly falls back to browser `localStorage`.)*
 
 ---
 
@@ -71,6 +71,7 @@ Open **Export / Print ▾** in the top bar:
 
 ```text
 index.html              Application shell & script loading order
+server.py               Optional zero-dependency local server + user-data/state.json API
 README.md               Documentation
 css/
   tokens.css            Design tokens & Light / Paper / Dark oklch themes

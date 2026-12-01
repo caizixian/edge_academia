@@ -1970,6 +1970,7 @@
     window.addEventListener("powertrio:open-reference", function (e) {
       if (e.detail && e.detail.refId) openReferenceDrawer(e.detail.refId);
     });
+    window.addEventListener("powertrio:sync-status", syncStorageStatusLabel);
 
     PowerTrio.Store.onStateChange(function (reason) {
       if (reason === "theme" || reason === "fontPreset" || reason === "fontSize") {
@@ -1983,6 +1984,9 @@
       if (reason === "lastLesson") {
         return;
       }
+      if (reason === "server-sync" || reason === "import") {
+        syncAppearanceControls();
+      }
       // If we are inside #tools and only completion/workbook changed, avoid wiping tool DOM
       var route = parseRoute();
       if (route.view === "tools" && reason === "completion") {
@@ -1993,10 +1997,21 @@
     });
   }
 
+  function syncStorageStatusLabel() {
+    var el = document.getElementById("ws-sync-status");
+    if (!el || !PowerTrio.Store || typeof PowerTrio.Store.getSyncStatus !== "function") return;
+    var status = PowerTrio.Store.getSyncStatus();
+    if (status === "synced") el.textContent = "Storage: Local server (saved)";
+    else if (status === "saving") el.textContent = "Storage: Local server (saving…)";
+    else if (status === "offline") el.textContent = "Storage: Server offline (cached)";
+    else el.textContent = "Storage: Browser only";
+  }
+
   function init() {
     PowerTrio.Search.init();
     bindEvents();
     syncAppearanceControls();
+    syncStorageStatusLabel();
     renderApp();
   }
 
