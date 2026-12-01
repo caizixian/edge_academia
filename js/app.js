@@ -885,9 +885,9 @@
         }
         if (g.example) {
           html.push('<div class="planner-example-box">');
-          html.push('<div class="planner-example-col is-before"><span class="planner-example-label">Too Big to Start</span><span class="planner-example-before">' + utils.formatInlineText(g.example.before || "") + "</span></div>");
+          html.push('<div class="planner-example-col is-before"><span class="planner-example-label">' + utils.escapeHtml(g.example.beforeLabel || "Before") + '</span><span class="planner-example-before">' + utils.formatInlineText(g.example.before || "") + "</span></div>");
           html.push('<div class="planner-example-arrow" aria-hidden="true">→</div>');
-          html.push('<div class="planner-example-col is-after"><span class="planner-example-label">3–5 Tiny Wins (25–50 min)</span>');
+          html.push('<div class="planner-example-col is-after"><span class="planner-example-label">' + utils.escapeHtml(g.example.afterLabel || "After") + '</span>');
           if (Array.isArray(g.example.after) && g.example.after.length) {
             html.push("<ul>");
             g.example.after.forEach(function (item) {

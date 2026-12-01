@@ -1707,7 +1707,7 @@
 
 .pt-wfp-day-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 10px;
 }
 
@@ -1718,8 +1718,25 @@
   background: var(--bg-subtle);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.pt-wfp-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.pt-wfp-day-field-label {
+  font-family: var(--font-sans-caps, var(--font-sans));
+  font-size: var(--text-xs, 0.875rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .pt-wfp-day-card.is-booked {

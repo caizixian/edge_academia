@@ -81,6 +81,21 @@ window.PowerTrio.DATA.references = [
     academicApplication: "Forms the 2-to-5-minute daily WOOP ritual inside Course 1 and LaunchPad to overcome manuscript initiation dread."
   },
   {
+    id: "ref:oettingen-2015-time-management",
+    shortCite: "Oettingen et al., 2015",
+    authors: "Oettingen, G., Kappes, H. B., Guttenberg, K. B., & Gollwitzer, P. M.",
+    year: 2015,
+    title: "Self-regulation of time management: Mental contrasting with implementation intentions",
+    venue: "European Journal of Social Psychology, 45(2), 218–229",
+    type: "journal",
+    url: "https://doi.org/10.1002/ejsp.2090",
+    pillars: ["Direction", "Automation"],
+    framework: "MCII (Mental Contrasting with Implementation Intentions) for Time Management",
+    summary: "Experimental tests of Mental Contrasting with Implementation Intentions (MCII) applied specifically to academic and everyday time management.",
+    keyFindings: "Students and working learners who imagined a pressing goal and its best outcome, then named their obstacle and planned around it, scheduled more dedicated time for the goal and reported significantly better time management the following week than control groups.",
+    academicApplication: "Grounds Weekly Focus Planner Step 1 (Wish + Outcome) paired with Steps 3–4 (Plan + Obstacle), turning vague guilt lists into scheduled deep-work commitments."
+  },
+  {
     id: "ref:cross-2019-mc-meta",
     shortCite: "Cross & Sheffield, 2019",
     authors: "Cross, A., & Sheffield, D.",
@@ -138,7 +153,7 @@ window.PowerTrio.DATA.references = [
     framework: "Implementation Intentions Meta-Analysis",
     summary: "Landmark quantitative synthesis of implementation intention effects and underlying cognitive processes.",
     keyFindings: "Across 94 independent tests, implementation intentions produced a medium-to-large positive effect on goal attainment (standardized effect size Cohen's d = 0.65), aiding initiation, distraction shielding, disengagement from failing paths, and preservation of self-regulatory capacity.",
-    academicApplication: "Grounds if–then distraction shielding in Course 1 and LaunchPad during deep research blocks."
+    academicApplication: "Grounds if–then distraction shielding in Course 1 and LaunchPad, plus Weekly Focus Planner Step 3 (attaching a concrete when and where to each Tiny Win so execution decisions are made in advance)."
   },
 
   // =========================================================================
@@ -797,6 +812,21 @@ window.PowerTrio.DATA.references = [
     summary: "Classic Gestalt psychology experiments comparing memory accessibility for interrupted vs. completed tasks.",
     keyFindings: "Incomplete or interrupted tasks remain markedly more active in cognitive memory than completed tasks due to unresolved task tension.",
     academicApplication: "Explains why open research loops intrude during evenings and why writing a brief Ready-to-Resume shutdown note restores cognitive closure."
+  },
+  {
+    id: "ref:masicampo-2011-plan-making",
+    shortCite: "Masicampo & Baumeister, 2011",
+    authors: "Masicampo, E. J., & Baumeister, R. F.",
+    year: 2011,
+    title: "Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals",
+    venue: "Journal of Personality and Social Psychology, 101(4), 667–683",
+    type: "journal",
+    url: "https://doi.org/10.1037/a0024192",
+    pillars: ["Direction", "Execution"],
+    framework: "Cognitive Closure via Concrete Plan-Making",
+    summary: "Experimental series showing how unfulfilled goals hijack unrelated cognitive tasks and how concrete planning relieves those intrusions.",
+    keyFindings: "Unfinished goals persistently intrude on working memory even during unrelated reading or work, whereas forming a specific plan with a time and place attached eliminated those cognitive intrusions before any action was taken.",
+    academicApplication: "Grounds Weekly Focus Planner Step 3: scheduling each Tiny Win into a calendar Power Block quiets background nagging about papers while you teach, rest, or handle other duties."
   },
   {
     id: "ref:csikszentmihalyi-1990-flow",

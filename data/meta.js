@@ -125,7 +125,34 @@ window.PowerTrio.DATA.meta = {
         step: 1,
         title: "Choose Your 1-Week North Star Goal",
         prompt:
-          "What ONE goal, when achieved, would make this week a big win? Replace the sprawling Monday guilt list with a single target [[ref:locke-2002-goal-setting]]. Then pour real emotional juice into it: Why does it matter? How will Friday feel when it's done, and what will it unlock? Tell one trusted human your North Star—saying it out loud makes it far more real."
+          "What ONE goal, when achieved, would make this week a big win? If you finished the week with only that done, you'd still call it a good week [[ref:locke-2002-goal-setting]] [[ref:oettingen-2015-time-management]]. Never leave the 'Why?' blank—write how finishing feels and what it unlocks (you'll need it by Wednesday), and tell one trusted human.",
+        guide: {
+          summaryLabel: "Why One North Star Works · Guilt Lists & MCII (Oettingen et al., 2015)",
+          hook:
+            "Ever finish an exhausting day thinking 'I was so busy, yet nothing moved'? A 40-item Monday to-do list doubles by Wednesday and turns into a Friday guilt list because it treats 'reply to the dean' and 'finish the results section' as equals—that's a system failure, not a character flaw.",
+          example: {
+            beforeLabel: "Monday Guilt List",
+            before: "40 equal items (reply to dean, chase emails, juggle 9 projects)",
+            afterLabel: "1-Week North Star + Why",
+            after: [
+              "ONE goal that alone makes Friday a good week",
+              "Emotional Why: how finishing it feels & what it unlocks"
+            ],
+            note: "The planner walks you through Mental Contrasting with Implementation Intentions (MCII) in pieces: Step 1 locks in your Wish and Outcome; Steps 3–4 add the Plan and Obstacle."
+          },
+          science: [
+            {
+              title: "MCII for Time Management (Oettingen et al., 2015)",
+              text:
+                "Gabriele Oettingen and colleagues tested this exact move on students' time management [[ref:oettingen-2015-time-management]]. Those who paired a pressing academic goal and its desired outcome with the obstacle and a plan around it scheduled more dedicated time and reported better time management the following week than controls."
+            }
+          ],
+          rules: [
+            "**Pick ONE North Star:** if you finished the week with only that done, you'd still call it a good week.",
+            "**Never leave the 'Why?' blank:** pour in real emotional juice—how it will feel and what it unlocks—because you'll need that fuel by Wednesday.",
+            "**Three minutes—even mid-week (print if you can):** paper beats apps for this job; if it's already Wednesday, plan the rest of this week and tell one trusted human."
+          ]
+        }
       },
       {
         step: 2,
@@ -137,7 +164,9 @@ window.PowerTrio.DATA.meta = {
           hook:
             "Working sixty-hour weeks isn't a laziness problem—a task like 'write chapter 3' sits on your list from Monday to Friday because there is nothing concrete to pick up at 9:15 on a Tuesday. Laughably doable things actually get done.",
           example: {
+            beforeLabel: "Too Big to Start",
             before: "Write chapter 3",
+            afterLabel: "3–5 Tiny Wins (25–50 min)",
             after: [
               "Outline 3.2 in bullets",
               "Draft the first paragraph of the method",
@@ -168,7 +197,38 @@ window.PowerTrio.DATA.meta = {
         step: 3,
         title: "Schedule Non-negotiable Focus Blocks",
         prompt:
-          "Assign each Tiny Win to a real calendar slot across Monday–Friday before meetings colonize your week [[ref:silvia-2018-write-a-lot]]. Protect these blocks like a lecture you cannot skip."
+          "A task without a time slot is a wish. Attach a specific When and Where to each Tiny Win—one Power Block, one Tiny Win—and put them into your calendar as non-negotiable appointments before email and Slack [[ref:gollwitzer-2006-meta]] [[ref:masicampo-2011-plan-making]] [[ref:parkinson-1955-law]] [[ref:silvia-2018-write-a-lot]].",
+        guide: {
+          summaryLabel: "Why Time Slots Work · 94 Studies, Mental Quiet & 3 Rules",
+          hook:
+            "This is where most planners die. On their own, a North Star and five Tiny Wins are still wishes. Attaching a concrete When and Where moves the decision to Sunday so you never negotiate with yourself at 9am on Tuesday.",
+          example: {
+            beforeLabel: "Still a Wish",
+            before: "I'll write the method this week",
+            afterLabel: "When + Where Power Block",
+            after: [
+              "Tuesday · 09:00–09:45 · Library desk — Draft the first paragraph of the method"
+            ],
+            note: "When the moment arrives, you don't have to decide anything. The decision was made in advance."
+          },
+          science: [
+            {
+              title: "94 Studies: Implementation Intentions (d = 0.65)",
+              text:
+                "Peter Gollwitzer and Paschal Sheeran pooled 94 studies on attaching a specific when and where to a goal [[ref:gollwitzer-2006-meta]]. The average effect size was Cohen's d = 0.65—a standout in behavior change—because pre-deciding delegates initiation to the calendar cue."
+            },
+            {
+              title: "Quiet the Nagging Brain Before You Start",
+              text:
+                "E. J. Masicampo and Roy Baumeister showed that unfinished goals keep intruding on your thoughts even while doing unrelated work [[ref:masicampo-2011-plan-making]]. Making a concrete timed plan made the cognitive intrusions stop immediately—before a single word was written."
+            }
+          ],
+          rules: [
+            "**Use the earliest hour you actually own:** 7am or right after the school run—pick the slot before meetings, email, and Slack begin.",
+            "**One block, one Tiny Win:** Parkinson's Law [[ref:parkinson-1955-law]] gives a 25–50 minute block with one Tiny Win an edge that an open afternoon never has.",
+            "**Treat it like a meeting with your most important collaborator:** decline conflicts over your Power Block the same way you'd decline over your supervisor."
+          ]
+        }
       },
       {
         step: 4,

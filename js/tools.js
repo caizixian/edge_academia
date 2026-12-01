@@ -142,7 +142,10 @@
         { id: 'ref:bryan-1967-parkinson', label: 'Bryan & Locke (1967)' },
         { id: 'ref:seligman-2005-positive', label: 'Seligman et al. (2005)' },
         { id: 'ref:amabile-2011-progress-principle', label: 'Amabile & Kramer (2011)' },
+        { id: 'ref:oettingen-2015-time-management', label: 'Oettingen et al. (2015)' },
         { id: 'ref:buehler-1994-planning-fallacy', label: 'Buehler et al. (1994)' },
+        { id: 'ref:gollwitzer-2006-meta', label: 'Gollwitzer & Sheeran (2006)' },
+        { id: 'ref:masicampo-2011-plan-making', label: 'Masicampo & Baumeister (2011)' },
         { id: 'ref:fogg-2019-tiny-habits', label: 'Fogg (2019)' },
         { id: 'ref:locke-2002-goal-setting', label: 'Locke & Latham (2002)' }
       ]
@@ -4171,9 +4174,149 @@
      ======================================================================== */
   const WWW_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+  const WFP_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+  function parseTimeToken(tok) {
+    const m = String(tok || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+    if (!m) return null;
+    let h = Number(m[1]);
+    const min = m[2] ? Number(m[2]) : 0;
+    const ampm = (m[3] || '').toLowerCase();
+    if (ampm === 'pm' && h < 12) h += 12;
+    if (ampm === 'am' && h === 12) h = 0;
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function parseBlockTimeRange(timeStr, fallbackMins) {
+    const dur = Math.max(15, Number(fallbackMins) || 45);
+    const raw = String(timeStr || '').trim();
+    if (raw) {
+      const parts = raw.split(/\s*(?:–|—|-|\bto\b)\s*/i).filter(Boolean);
+      if (parts.length >= 2) {
+        const s = parseTimeToken(parts[0]);
+        let e = parseTimeToken(parts[1]);
+        if (s !== null && e !== null) {
+          if (e <= s && e + 12 * 60 > s && e + 12 * 60 <= 23 * 60 + 59) e += 12 * 60;
+          if (e <= s) e = Math.min(23 * 60 + 59, s + dur);
+          return { startMins: s, endMins: e };
+        }
+      }
+      const single = parseTimeToken(parts[0]);
+      if (single !== null) {
+        return { startMins: single, endMins: Math.min(23 * 60 + 59, single + dur) };
+      }
+    }
+    const defStart = 9 * 60;
+    return { startMins: defStart, endMins: Math.min(23 * 60 + 59, defStart + dur) };
+  }
+
+  function getUpcomingWeekdayDate(dayName, refDate) {
+    const targetIsoDow = { Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5 }[dayName] || 1;
+    const now = refDate ? new Date(refDate) : new Date();
+    const jsDow = now.getDay();
+    let offset;
+    if (jsDow === 6) offset = targetIsoDow + 1;
+    else if (jsDow === 0) offset = targetIsoDow;
+    else offset = targetIsoDow - jsDow;
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}${m}${d}`;
+  }
+
+  function escapeIcsText(str) {
+    return String(str || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/\r?\n/g, '\\n')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,');
+  }
+
+  function formatIcsDateTime(ymd, minsFromMidnight) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, Number(minsFromMidnight) || 0));
+    const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+    const mm = String(clamped % 60).padStart(2, '0');
+    return `${ymd}T${hh}${mm}00`;
+  }
+
+  function buildPlannerIcs(planner, refDate) {
+    const p = planner || {};
+    const blocks = p.blocks || {};
+    const tinyWins = Array.isArray(p.tinyWins) ? p.tinyWins : [];
+    const activeDays = WFP_DAYS.filter((d) => {
+      const blk = blocks[d];
+      return blk && (blk.booked || String(blk.winIndex === undefined ? '' : blk.winIndex).trim() !== '' || (blk.time || '').trim() !== '');
+    });
+    if (!activeDays.length) return { ics: '', count: 0 };
+
+    const now = refDate ? new Date(refDate) : new Date();
+    const stamp =
+      `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}` +
+      `T${String(now.getUTCHours()).padStart(2, '0')}${String(now.getUTCMinutes()).padStart(2, '0')}${String(now.getUTCSeconds()).padStart(2, '0')}Z`;
+
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Edge Academia//Weekly Focus Planner//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+
+    activeDays.forEach((day) => {
+      const blk = blocks[day] || {};
+      const winIdx = String(blk.winIndex === undefined ? '' : blk.winIndex).trim();
+      const tw = winIdx !== '' ? tinyWins[Number(winIdx)] : null;
+      const winText = tw && (tw.text || '').trim() ? tw.text.trim() : '';
+      const fallbackMins = tw && tw.mins ? Number(tw.mins) : 45;
+      const range = parseBlockTimeRange(blk.time, fallbackMins);
+      const ymd = getUpcomingWeekdayDate(day, refDate);
+
+      const summaryTitle = winText
+        ? `Power Block — ${winText}`
+        : (p.northStar || '').trim()
+          ? `Power Block — ${p.northStar.trim()}`
+          : `Power Block (${day})`;
+
+      const descParts = [];
+      if ((p.northStar || '').trim()) descParts.push(`North Star: ${p.northStar.trim()}`);
+      if ((p.emotionalJuice || '').trim()) descParts.push(`Why: ${p.emotionalJuice.trim()}`);
+      if (winText) descParts.push(`Tiny Win: ${winText} (${fallbackMins}m)`);
+      if ((blk.where || '').trim()) descParts.push(`Where: ${blk.where.trim()}`);
+      descParts.push('One block, one Tiny Win — Edge Academia Weekly Focus Planner.');
+
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:ea-wfp-${ymd}-${day.toLowerCase()}@edgeacademia.local`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${formatIcsDateTime(ymd, range.startMins)}`,
+        `DTEND:${formatIcsDateTime(ymd, range.endMins)}`,
+        `SUMMARY:${escapeIcsText(summaryTitle)}`
+      );
+      if ((blk.where || '').trim()) {
+        lines.push(`LOCATION:${escapeIcsText(blk.where.trim())}`);
+      }
+      lines.push(
+        `DESCRIPTION:${escapeIcsText(descParts.join('\n'))}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Power Block starts in 15 minutes',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    });
+
+    lines.push('END:VCALENDAR');
+    return { ics: lines.join('\r\n') + '\r\n', count: activeDays.length };
+  }
+
   function wwwDefaultState() {
     const days = {};
     WWW_DAYS.forEach((d) => { days[d] = { walk: false, work: false, win: false }; });
+    const blocks = {};
+    WFP_DAYS.forEach((d) => { blocks[d] = { booked: false, time: '', where: '', winIndex: '' }; });
     return {
       subTab: 'www', // 'www' | 'planner'
       www: {
@@ -4191,13 +4334,7 @@
           { text: '', mins: '25', done: false },
           { text: '', mins: '25', done: false }
         ],
-        blocks: {
-          Monday: { booked: false, time: '' },
-          Tuesday: { booked: false, time: '' },
-          Wednesday: { booked: false, time: '' },
-          Thursday: { booked: false, time: '' },
-          Friday: { booked: false, time: '' }
-        },
+        blocks,
         distraction: '',
         mitigationPlan: '',
         commitReduce: false,
@@ -4216,6 +4353,16 @@
   function renderWWWTracker(bodyEl) {
     let state = getToolData('www-tracker', wwwDefaultState());
     if (!state.www || !state.planner) state = wwwDefaultState();
+    state.planner.blocks = state.planner.blocks || {};
+    WFP_DAYS.forEach((d) => {
+      const existing = state.planner.blocks[d] || {};
+      state.planner.blocks[d] = {
+        booked: Boolean(existing.booked),
+        time: existing.time || '',
+        where: existing.where || '',
+        winIndex: existing.winIndex === undefined || existing.winIndex === null ? '' : String(existing.winIndex)
+      };
+    });
 
     function save() {
       setToolData('www-tracker', state);
@@ -4314,6 +4461,65 @@
         </section>`;
     }
 
+    function renderStep1StatusHtml(p) {
+      const hasNs = Boolean((p.northStar || '').trim());
+      const hasWhy = Boolean((p.emotionalJuice || '').trim());
+      if (!hasNs) {
+        return `<span class="pt-badge pt-badge-neutral">Step 1 · 3 min</span><span class="pt-small">Pick ONE North Star goal that alone makes Friday a good week.</span>`;
+      }
+      if (!hasWhy) {
+        return `<span class="pt-badge pt-badge-warning">Missing Your Why</span><span class="pt-small">Don't leave this blank—you'll need the emotional juice by Wednesday.</span>`;
+      }
+      return `<span class="pt-badge pt-badge-success">Wish + Outcome locked ✓</span><span class="pt-small">Ready for Step 2: slice into 3–5 Tiny Wins.</span>`;
+    }
+
+    function buildWinSelectOptionsHtml(tinyWins, selectedIdx) {
+      const selStr = selectedIdx === undefined || selectedIdx === null ? '' : String(selectedIdx);
+      const list = Array.isArray(tinyWins) ? tinyWins : [];
+      const opts = ['<option value="">— Assign 1 Tiny Win —</option>'];
+      let filledCount = 0;
+      list.forEach((tw, idx) => {
+        const txt = (tw && tw.text ? tw.text : '').trim();
+        const isSel = selStr === String(idx);
+        if (txt) filledCount += 1;
+        if (txt || isSel) {
+          const label = txt ? `#${idx + 1} · ${txt} (${tw.mins || '30'}m)` : `#${idx + 1} · (Tiny Win #${idx + 1} unfilled)`;
+          opts.push(`<option value="${idx}" ${isSel ? 'selected' : ''}>${esc(label)}</option>`);
+        }
+      });
+      if (filledCount === 0) {
+        opts.push('<option value="" disabled>Fill Tiny Wins in Step 2 first...</option>');
+      }
+      return opts.join('');
+    }
+
+    function renderBlocksSummaryHtml(p) {
+      const blocks = p.blocks || {};
+      const bookedCount = WFP_DAYS.filter((d) => blocks[d] && blocks[d].booked).length;
+      const filledWins = (p.tinyWins || [])
+        .map((tw, i) => ({ tw, i }))
+        .filter((x) => (x.tw && x.tw.text ? x.tw.text : '').trim().length > 0);
+      const slottedSet = new Set();
+      WFP_DAYS.forEach((d) => {
+        const blk = blocks[d];
+        if (blk && blk.winIndex !== '' && (blk.booked || (blk.time || '').trim() !== '')) {
+          slottedSet.add(String(blk.winIndex));
+        }
+      });
+      if (filledWins.length === 0) {
+        const bCls = bookedCount > 0 ? 'pt-badge-accent' : 'pt-badge-neutral';
+        return `<span class="pt-badge ${bCls}">${bookedCount} / 5 booked</span><span class="pt-small">Assign 1 Tiny Win + When + Where per Power Block, then lock them in your calendar.</span>`;
+      }
+      const slottedCount = filledWins.filter((x) => slottedSet.has(String(x.i))).length;
+      const missingCount = filledWins.length - slottedCount;
+      const allSlotted = missingCount === 0;
+      const bCls = allSlotted ? 'pt-badge-success' : (bookedCount > 0 || slottedCount > 0 ? 'pt-badge-accent' : 'pt-badge-neutral');
+      const cue = allSlotted
+        ? 'All Tiny Wins have a time slot ✓ — decision made in advance'
+        : `${missingCount} Tiny Win${missingCount === 1 ? '' : 's'} still ${missingCount === 1 ? 'a wish' : 'wishes'} — give each a day &amp; time!`;
+      return `<span class="pt-badge ${bCls}">${bookedCount} / 5 booked</span><span class="pt-small"><strong>${slottedCount}/${filledWins.length} Tiny Wins slotted</strong> · ${cue}</span>`;
+    }
+
     function renderTinyWinsSummaryHtml(tinyWins) {
       const filled = (tinyWins || []).filter((tw) => (tw.text || '').trim().length > 0);
       const count = filled.length;
@@ -4350,6 +4556,7 @@
             <div>
               <div class="pt-badge pt-badge-accent">Weekly Focus Planner · For Academics to Just Get It Done</div>
               <h2 class="pt-card-title" style="margin-top:8px;">Step 1 · Choose Your 1-Week North Star Goal</h2>
+              <p class="pt-small">If you finished the week with only this ONE goal done, you'd still call it a good week. Even mid-week, plan the rest of this week.</p>
             </div>
             <div class="pt-field">
               <label class="pt-label" for="wfp-northstar">What is the ONE goal that would make this week a big win?</label>
@@ -4357,9 +4564,29 @@
             </div>
             <div class="pt-field">
               <label class="pt-label" for="wfp-juice">Why? Pour in some real emotional juice. How would you feel? What will it unlock?</label>
-              <textarea id="wfp-juice" class="pt-textarea" placeholder="I will finally clear the bottleneck for co-authors and enjoy Saturday guilt-free...">${esc(p.emotionalJuice)}</textarea>
+              <textarea id="wfp-juice" class="pt-textarea" placeholder="Don't leave this blank—write how finishing feels and what it unlocks (you'll need it by Wednesday)...">${esc(p.emotionalJuice)}</textarea>
               <p class="pt-small" style="margin-top:6px;">Tip: Tell one trusted human your North Star for the week—saying it out loud makes it far more real.</p>
             </div>
+            <div id="wfp-ns-status" class="pt-card-subtle" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              ${renderStep1StatusHtml(p)}
+            </div>
+            <details class="pt-card-subtle pt-irp-why">
+              <summary>Why One North Star Works · Guilt Lists &amp; MCII (Oettingen et al., 2015)</summary>
+              <div class="pt-irp-why-list">
+                <div>
+                  <strong>01. Escape the Monday Guilt List</strong>
+                  <p class="pt-small" style="margin-top:4px;">A 40-item to-do list treats "reply to the dean" and "finish results" as equals—so your week goes to urgent noise. One North Star stops busy-but-stuck Fridays.</p>
+                </div>
+                <div>
+                  <strong>02. MCII Time-Management Science</strong>
+                  <p class="pt-small" style="margin-top:4px;">Oettingen et al. (2015) tested MCII (Mental Contrasting with Implementation Intentions) on students: pairing Goal + Outcome with Obstacle + Plan led to more scheduled study time.</p>
+                </div>
+                <div>
+                  <strong>03. Don't Skip the Why</strong>
+                  <p class="pt-small" style="margin-top:4px;">Step 1 is your Wish and Outcome; Steps 3–4 add your Plan and Obstacle. Write how finishing feels—you'll lean on that fuel by Wednesday.</p>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div class="pt-card pt-stack">
@@ -4405,21 +4632,55 @@
           <div class="pt-card pt-stack">
             <div>
               <h2 class="pt-card-title" style="margin:0;">Step 3 · Schedule Non-Negotiable Focus Blocks (Mon–Fri)</h2>
-              <p class="pt-small">Block these in your calendar now so meetings cannot swallow them.</p>
+              <p class="pt-small">A task without a time slot is a wish. Assign one Tiny Win per Power Block with a specific When and Where, then put them in your calendar before email and Slack.</p>
             </div>
             <div class="pt-wfp-day-grid">
               ${days.map((d) => {
-                const blk = p.blocks[d] || { booked: false, time: '' };
+                const blk = p.blocks[d] || { booked: false, time: '', where: '', winIndex: '' };
                 return `
-                  <div class="pt-wfp-day-card ${blk.booked ? 'is-booked' : ''}">
-                    <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
-                      <input type="checkbox" class="pt-www-checkbox" data-wfp-blk-chk="${d}" ${blk.booked ? 'checked' : ''} />
-                      <span>${d}</span>
-                    </label>
-                    <input type="text" class="pt-input" data-wfp-blk-time="${d}" value="${esc(blk.time)}" placeholder="e.g., 08:30–10:00" />
+                  <div class="pt-wfp-day-card ${blk.booked ? 'is-booked' : ''}" data-wfp-day-card="${d}">
+                    <div class="pt-wfp-day-head">
+                      <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+                        <input type="checkbox" class="pt-www-checkbox" data-wfp-blk-chk="${d}" ${blk.booked ? 'checked' : ''} />
+                        <span>${d}</span>
+                      </label>
+                      <span class="pt-badge ${blk.booked ? 'pt-badge-success' : 'pt-badge-neutral'}" data-wfp-blk-badge="${d}">${blk.booked ? 'Booked' : 'Open'}</span>
+                    </div>
+                    <label class="pt-wfp-day-field-label" for="wfp-blk-win-${d}">Tiny Win (1 per block)</label>
+                    <select id="wfp-blk-win-${d}" class="pt-select" data-wfp-blk-win="${d}" aria-label="${d} Tiny Win">
+                      ${buildWinSelectOptionsHtml(p.tinyWins, blk.winIndex)}
+                    </select>
+                    <label class="pt-wfp-day-field-label" for="wfp-blk-time-${d}">When</label>
+                    <input id="wfp-blk-time-${d}" type="text" class="pt-input" data-wfp-blk-time="${d}" value="${esc(blk.time)}" placeholder="When (e.g., 08:30–09:15)" />
+                    <label class="pt-wfp-day-field-label" for="wfp-blk-where-${d}">Where</label>
+                    <input id="wfp-blk-where-${d}" type="text" class="pt-input" data-wfp-blk-where="${d}" value="${esc(blk.where)}" placeholder="Where (e.g., Library desk)" />
                   </div>`;
               }).join('')}
             </div>
+            <div id="wfp-blk-summary" class="pt-card-subtle" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <div id="wfp-blk-summary-text" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                ${renderBlocksSummaryHtml(p)}
+              </div>
+              <button type="button" class="pt-btn pt-btn-sm pt-btn-primary" id="wfp-export-ics">Download Calendar Blocks (.ics)</button>
+            </div>
+            <div id="wfp-ics-notice" class="pt-alert pt-alert-warning" style="display:none;"></div>
+            <details class="pt-card-subtle pt-irp-why">
+              <summary>Why Time Slots Work · 94 Studies, Mental Quiet &amp; 3 Rules</summary>
+              <div class="pt-irp-why-list">
+                <div>
+                  <strong>01. 94 Studies (d = 0.65)</strong>
+                  <p class="pt-small" style="margin-top:4px;">Gollwitzer &amp; Sheeran (2006) pooled 94 tests on attaching a When and Where to a goal. Implementation intentions work because when Tuesday 9am arrives, the decision was already made on Sunday.</p>
+                </div>
+                <div>
+                  <strong>02. Quiet the Nagging Brain</strong>
+                  <p class="pt-small" style="margin-top:4px;">Masicampo &amp; Baumeister (2011) showed unfinished goals intrude while you teach or read—and making one concrete timed plan makes those intrusive reminders stop before you even start.</p>
+                </div>
+                <div>
+                  <strong>03. Three Rules That Keep Blocks Alive</strong>
+                  <p class="pt-small" style="margin-top:4px;">(1) Use the earliest hour you own before email/Slack. (2) One block, one Tiny Win—Parkinson's Law gives 25–50m an edge. (3) Decline conflicts like you would over your supervisor.</p>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div class="pt-card pt-stack">
@@ -4493,6 +4754,7 @@
             </div>
             <div class="pt-btn-row">
               <button type="button" class="pt-btn pt-btn-primary" id="wfp-export-md">Export Weekly Focus Plan (.md)</button>
+              <button type="button" class="pt-btn" id="wfp-print-btn">Print Paper Planner</button>
               <button type="button" class="pt-btn" id="wfp-reset-btn">Archive &amp; Start New Week</button>
             </div>
             <div id="wfp-reset-confirm" class="pt-alert pt-alert-warning" style="display:none;"></div>
@@ -4608,14 +4870,36 @@
       }
 
       // Weekly Focus Planner listeners
+      function updateStep1Status() {
+        const stEl = bodyEl.querySelector('#wfp-ns-status');
+        if (stEl) stEl.innerHTML = renderStep1StatusHtml(state.planner);
+      }
+
       const ns = bodyEl.querySelector('#wfp-northstar');
-      if (ns) ns.addEventListener('input', () => { state.planner.northStar = ns.value; save(); });
+      if (ns) ns.addEventListener('input', () => { state.planner.northStar = ns.value; save(); updateStep1Status(); });
       const jc = bodyEl.querySelector('#wfp-juice');
-      if (jc) jc.addEventListener('input', () => { state.planner.emotionalJuice = jc.value; save(); });
+      if (jc) jc.addEventListener('input', () => { state.planner.emotionalJuice = jc.value; save(); updateStep1Status(); });
+
+      function syncStep3WinSelects() {
+        bodyEl.querySelectorAll('[data-wfp-blk-win]').forEach((sel) => {
+          const d = sel.getAttribute('data-wfp-blk-win');
+          const blk = state.planner.blocks[d] || {};
+          sel.innerHTML = buildWinSelectOptionsHtml(state.planner.tinyWins, blk.winIndex);
+        });
+      }
+
+      function updateBlocksSummary() {
+        const sumEl = bodyEl.querySelector('#wfp-blk-summary-text');
+        if (sumEl) sumEl.innerHTML = renderBlocksSummaryHtml(state.planner);
+        const noticeEl = bodyEl.querySelector('#wfp-ics-notice');
+        if (noticeEl) noticeEl.style.display = 'none';
+      }
 
       function updateTinyWinsSummary() {
         const sumEl = bodyEl.querySelector('#wfp-tw-summary-text');
         if (sumEl) sumEl.innerHTML = renderTinyWinsSummaryHtml(state.planner.tinyWins);
+        syncStep3WinSelects();
+        updateBlocksSummary();
       }
 
       bodyEl.querySelectorAll('[data-wfp-tw-done]').forEach((chk) => {
@@ -4655,15 +4939,54 @@
           const d = chk.getAttribute('data-wfp-blk-chk');
           state.planner.blocks[d].booked = chk.checked;
           save();
-          chk.closest('.pt-wfp-day-card').classList.toggle('is-booked', chk.checked);
+          const card = chk.closest('.pt-wfp-day-card');
+          if (card) card.classList.toggle('is-booked', chk.checked);
+          const badge = bodyEl.querySelector(`[data-wfp-blk-badge="${d}"]`);
+          if (badge) {
+            badge.className = `pt-badge ${chk.checked ? 'pt-badge-success' : 'pt-badge-neutral'}`;
+            badge.textContent = chk.checked ? 'Booked' : 'Open';
+          }
+          updateBlocksSummary();
+        });
+      });
+      bodyEl.querySelectorAll('[data-wfp-blk-win]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const d = sel.getAttribute('data-wfp-blk-win');
+          state.planner.blocks[d].winIndex = sel.value;
+          save();
+          updateBlocksSummary();
         });
       });
       bodyEl.querySelectorAll('[data-wfp-blk-time]').forEach((inp) => {
         inp.addEventListener('input', () => {
           state.planner.blocks[inp.getAttribute('data-wfp-blk-time')].time = inp.value;
           save();
+          updateBlocksSummary();
         });
       });
+      bodyEl.querySelectorAll('[data-wfp-blk-where]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          state.planner.blocks[inp.getAttribute('data-wfp-blk-where')].where = inp.value;
+          save();
+        });
+      });
+
+      const icsBtn = bodyEl.querySelector('#wfp-export-ics');
+      if (icsBtn) {
+        icsBtn.addEventListener('click', () => {
+          const res = buildPlannerIcs(state.planner);
+          const noticeEl = bodyEl.querySelector('#wfp-ics-notice');
+          if (!res.count) {
+            if (noticeEl) {
+              noticeEl.textContent = 'Tick at least one weekday or assign a Tiny Win / time slot in Step 3 before downloading your calendar file.';
+              noticeEl.style.display = 'block';
+            }
+            return;
+          }
+          if (noticeEl) noticeEl.style.display = 'none';
+          downloadFile(`weekly-focus-blocks-${todayISO()}.ics`, res.ics, 'text/calendar;charset=utf-8');
+        });
+      }
 
       const dist = bodyEl.querySelector('#wfp-distract');
       if (dist) dist.addEventListener('input', () => { state.planner.distraction = dist.value; save(); });
@@ -4698,9 +5021,24 @@
         expBtn.addEventListener('click', () => {
           const p = state.planner;
           const winsMd = p.tinyWins.filter((t) => t.text.trim()).map((t) => `- [${t.done ? 'x' : ' '}] ${t.text} (${t.mins}m)`).join('\n') || '- (none)';
-          const blkMd = Object.keys(p.blocks).map((d) => `- [${p.blocks[d].booked ? 'x' : ' '}] ${d} ${p.blocks[d].time}`).join('\n');
+          const blkMd = WFP_DAYS.map((d) => {
+            const b = p.blocks[d] || {};
+            const wi = String(b.winIndex === undefined ? '' : b.winIndex).trim();
+            const tw = wi !== '' ? p.tinyWins[Number(wi)] : null;
+            const winPart = tw && (tw.text || '').trim() ? ` · ${tw.text.trim()} (${tw.mins || '30'}m)` : '';
+            const whenPart = (b.time || '').trim() ? ` · When: ${b.time.trim()}` : '';
+            const wherePart = (b.where || '').trim() ? ` · Where: ${b.where.trim()}` : '';
+            return `- [${b.booked ? 'x' : ' '}] ${d}${whenPart}${wherePart}${winPart}`;
+          }).join('\n');
           const md = `# Weekly Focus Planner (${todayISO()})\n\n## 1. North Star Goal\n${p.northStar || '—'}\n\n**Emotional Juice:** ${p.emotionalJuice || '—'}\n\n## 2. Tiny Wins (25–50m)\n${winsMd}\n\n## 3. Non-Negotiable Focus Blocks\n${blkMd}\n\n## 4. #1 Distraction & Success / Failure (Dual-Valence) Visualization\n- Distraction: ${p.distraction || '—'}\n- Plan: ${p.mitigationPlan || '—'}\n- Committed to reducing distraction: ${p.commitReduce ? 'Yes' : 'No'}\n- Success Visualization: ${p.vizSuccess || '—'}\n- Failure Cost: ${p.vizFail || '—'}\n\n## 5. End-of-Week Reflection\n- Focus sessions: ${p.sessionsCompleted}/5\n- Accomplished North Star: ${p.goalAccomplished || '—'}\n- How I felt about the week: ${p.weekFeeling || '—'}\n- This week, I succeeded at: ${p.succeededAt || '—'}\n- Next week, I will: ${p.empoweringNext || '—'}\n`;
           downloadFile(`weekly-focus-planner-${todayISO()}.md`, md, 'text/markdown;charset=utf-8');
+        });
+      }
+
+      const printBtn = bodyEl.querySelector('#wfp-print-btn');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => {
+          window.print();
         });
       }
 
@@ -4721,9 +5059,13 @@
             paint();
           };
           const p = state.planner;
+          const hasBlocks = WFP_DAYS.some((d) => {
+            const b = (p.blocks && p.blocks[d]) || {};
+            return b.booked || (b.time || '').trim() || (b.where || '').trim() || String(b.winIndex || '').trim() !== '';
+          });
           const hasPlannerContent = Boolean(
             (p.northStar || '').trim() || (p.emotionalJuice || '').trim() || p.sessionsCompleted > 0 ||
-            (p.tinyWins || []).some((t) => (t.text || '').trim()) || (p.succeededAt || '').trim()
+            (p.tinyWins || []).some((t) => (t.text || '').trim()) || hasBlocks || (p.succeededAt || '').trim()
           );
           if (!hasPlannerContent) {
             doArchivePlanner();
@@ -5794,5 +6136,5 @@
     renderShell(containerEl, activeToolId || 'power-audit');
   }
 
-  window.PowerTrio.Tools = { render };
+  window.PowerTrio.Tools = { render, buildPlannerIcs };
 })();
